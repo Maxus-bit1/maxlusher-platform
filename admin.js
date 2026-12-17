@@ -1,5 +1,5 @@
 // Админка: курсы, уроки (видео, материалы, таймкоды, тест), ученики и доступ.
-import { sb, S, esc, toast, reload, fmtT, plural, callFn } from './app.js';
+import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js';
 import { CONFIG } from './config.js';
 import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js';
 import { partnerTab, openViewAs } from './admin-partner.js';
@@ -9,7 +9,7 @@ let tab = 'courses';
 const live = (v) => /infinity/i.test(String(v)) || new Date(v).getTime() > Date.now();
 
 export async function viewAdmin({ $app, shell }) {
-  const tabs = [['courses', 'Курсы и уроки'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['settings', 'Подключения']];
+  const tabs = [['courses', 'Курсы и уроки'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['texts', 'Тексты и жалобы'], ['settings', 'Подключения']];
   $app.innerHTML = shell('#/admin', `<div class="eyebrow">Управление</div><div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap"><h1 class="page">Админка</h1><button class="secondary" id="viewas" style="height:40px;margin-bottom:18px">👁 Глазами ученика</button></div>
     <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div><div id="adm"></div>`);
   $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; viewAdmin({ $app, shell }); });
@@ -18,6 +18,7 @@ export async function viewAdmin({ $app, shell }) {
   if (tab === 'partner') return partnerTab(box);
   if (tab === 'courses') return coursesTab(box, () => viewAdmin({ $app, shell }));
   if (tab === 'settings') return settingsTab(box);
+  if (tab === 'texts') return textsTab(box);
   if (tab === 'pay') return payTab(box);
   if (tab === 'products') return productsTab(box);
   return studentsTab(box);
@@ -579,4 +580,66 @@ function pageBuilder(box, p, courses, tariffs, all, back) {
     p.slug = slug; p.page = page; toast('Страница сохранена');
   };
   draw();
+}
+
+// ── тексты меню профиля (site_settings 'pages') и жалобы учеников ──
+const isHttps = (u) => /^https:\/\/[^\s"'<>]+$/i.test(String(u || ''));
+async function textsTab(box) {
+  box.innerHTML = '<div class="muted">Загрузка…</div>';
+  const [s, r] = await Promise.all([sb.from('site_settings').select('value').eq('key', 'pages').maybeSingle(),
+    sb.from('reports').select('*').order('created_at', { ascending: false }).limit(200)]);
+  if (s.error) { box.innerHTML = `<div class="empty-state">${esc(s.error.message)}</div>`; return; }
+  const pg = s.data?.value || {};
+  const st = { rules: pg.rules || '', support_url: pg.support_url || '', faq: (pg.faq || []).map((x) => ({ q: x.q || '', a: x.a || '' })), legal: (pg.legal || []).map((x) => ({ title: x.title || '', url: x.url || '' })) };
+  const reports = r.data || [];
+  const ids = [...new Set(reports.map((x) => x.user_id))];
+  const { data: people } = ids.length ? await sb.from('profiles').select('id,name,email,telegram_username').in('id', ids) : { data: [] };
+  const whoIs = (id) => { const p = (people || []).find((x) => x.id === id); return p ? (p.name || '') + (p.email ? ' · ' + p.email : p.telegram_username ? ' · @' + p.telegram_username : '') : id.slice(0, 8); };
+  let onlyNew = true;
+  const collect = () => {
+    st.rules = box.querySelector('#tx-rules').value; st.support_url = box.querySelector('#tx-sup').value.trim();
+    st.faq = [...box.querySelectorAll('[data-faq]')].map((el) => ({ q: el.querySelector('.fq').value.trim(), a: el.querySelector('.fa').value.trim() }));
+    st.legal = [...box.querySelectorAll('[data-legal]')].map((el) => ({ title: el.querySelector('.lt').value.trim(), url: el.querySelector('.lu').value.trim() }));
+  };
+  const render = () => {
+    const list = reports.filter((x) => !onlyNew || x.status === 'new');
+    box.innerHTML = `<div class="panel"><h3>Тексты меню профиля</h3><p class="muted" style="font-size:13px;margin:6px 0 16px">Ученик видит их в профиле: «Правила сообщества», «Вопрос-ответ», «Оферта и политики», «Служба заботы».</p>
+      <div class="field"><label>Правила сообщества</label><textarea class="input" id="tx-rules" style="min-height:180px">${esc(st.rules)}</textarea></div>
+      <div class="field"><label>Вопрос-ответ</label>${st.faq.map((x, i) => `<div data-faq="${i}" class="tx-row"><input class="input fq" placeholder="Вопрос" value="${esc(x.q)}" maxlength="300"><textarea class="input fa" placeholder="Ответ" maxlength="3000">${esc(x.a)}</textarea><button class="btn ghost sm" type="button" data-delfaq="${i}">Убрать</button></div>`).join('')}
+        <div><button class="btn ghost sm" type="button" id="tx-addfaq">+ Вопрос</button></div></div>
+      <div class="field"><label>Документы (оферта, политики) – ссылки только https://, пустая ссылка = «скоро»</label>${st.legal.map((x, i) => `<div data-legal="${i}" class="tx-row two"><input class="input lt" placeholder="Название" value="${esc(x.title)}" maxlength="200"><input class="input lu" placeholder="https://…" value="${esc(x.url)}" maxlength="500"><button class="btn ghost sm" type="button" data-dellegal="${i}">Убрать</button></div>`).join('')}
+        <div><button class="btn ghost sm" type="button" id="tx-addlegal">+ Документ</button></div></div>
+      <div class="field"><label>Ссылка «Служба заботы» (https://t.me/… или другая https-ссылка; пусто – «скоро»)</label><input class="input" id="tx-sup" value="${esc(st.support_url)}" placeholder="https://t.me/…" maxlength="500"></div>
+      <button class="btn" type="button" id="tx-save">Сохранить тексты</button></div>
+    <div class="panel"><div class="row" style="justify-content:space-between"><h3>Жалобы учеников</h3><label class="row" style="gap:6px;font-size:13px"><input type="checkbox" id="tx-new" ${onlyNew ? 'checked' : ''}> только новые</label></div>
+      ${list.length ? `<div class="adm-list" style="margin-top:14px">${list.map((x) => `<div class="adm-item"><div style="min-width:0"><b>${esc(REPORT_KINDS[x.kind] || x.kind)}</b> <span class="tag ${x.status === 'done' ? 'free' : 'warn'}">${x.status === 'done' ? 'рассмотрено' : 'новая'}</span>
+        <div class="sub">${new Date(x.created_at).toLocaleString('ru-RU')} · ${esc(whoIs(x.user_id))}</div>
+        <p style="margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.text)}</p>
+        ${x.link ? `<div class="sub" style="overflow-wrap:anywhere">${isHttps(x.link) ? `<a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">${esc(x.link)}</a>` : esc(x.link)}</div>` : ''}</div>
+        <button class="btn ghost sm" type="button" data-rs="${esc(x.id)}|${x.status === 'done' ? 'new' : 'done'}">${x.status === 'done' ? 'Вернуть в новые' : 'Рассмотрено'}</button></div>`).join('')}</div>` : `<p class="muted" style="margin-top:12px">${onlyNew ? 'Новых жалоб нет.' : 'Жалоб пока нет.'}</p>`}
+      ${r.error ? `<p style="color:var(--danger);font-size:13px">${esc(r.error.message)}</p>` : ''}</div>`;
+    box.querySelector('#tx-addfaq').addEventListener('click', () => { collect(); st.faq.push({ q: '', a: '' }); render(); });
+    box.querySelector('#tx-addlegal').addEventListener('click', () => { collect(); st.legal.push({ title: '', url: '' }); render(); });
+    box.querySelectorAll('[data-delfaq]').forEach((b) => b.addEventListener('click', () => { collect(); st.faq.splice(+b.dataset.delfaq, 1); render(); }));
+    box.querySelectorAll('[data-dellegal]').forEach((b) => b.addEventListener('click', () => { collect(); st.legal.splice(+b.dataset.dellegal, 1); render(); }));
+    box.querySelector('#tx-new').addEventListener('change', (e) => { collect(); onlyNew = e.target.checked; render(); });
+    box.querySelector('#tx-save').addEventListener('click', async (e) => {
+      collect();
+      const legal = st.legal.filter((x) => x.title);
+      if (legal.some((x) => x.url && !isHttps(x.url))) return toast('Ссылки на документы – только https://');
+      if (st.support_url && !isHttps(st.support_url)) return toast('Ссылка поддержки – только https://');
+      const value = { rules: st.rules.trim(), faq: st.faq.filter((x) => x.q), legal, support_url: st.support_url };
+      e.target.disabled = true;
+      const { error } = await sb.from('site_settings').upsert({ key: 'pages', value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+      e.target.disabled = false;
+      toast(error ? 'Не сохранилось: ' + error.message : 'Тексты сохранены');
+    });
+    box.querySelectorAll('[data-rs]').forEach((b) => b.addEventListener('click', async () => {
+      const [id, status] = b.dataset.rs.split('|'); collect();
+      b.disabled = true; const { error } = await sb.from('reports').update({ status }).eq('id', id); b.disabled = false;
+      if (error) return toast('Не получилось: ' + error.message);
+      const x = reports.find((y) => y.id === id); if (x) x.status = status; render();
+    }));
+  };
+  render();
 }

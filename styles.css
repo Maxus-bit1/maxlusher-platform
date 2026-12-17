@@ -487,3 +487,87 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.45}
 .chk{display:flex;gap:8px;align-items:center;margin:6px 0;cursor:pointer}
 /* маскот LUSHER – вместо зелёного квадрата у названия (во всех темах) */
 .side-brand i,.auth>header .side-brand i{background:#000 url(img/mascot.gif) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;box-shadow:0 0 0 1px #ffffff14!important}
+
+/* ── профиль как у ФАЗЫ (18.12.2026) ── */
+.side-photo{overflow:hidden}.side-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-card{display:block;width:100%;background:#161618;border:1px solid #ffffff12;border-radius:22px;padding:24px;margin-bottom:16px;color:#fff;text-align:left}
+.pf-h{font-size:17px;font-weight:650;margin:0 0 12px}
+.pf-top{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,300px);gap:22px;align-items:center}
+.pf-ava{position:relative;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;flex:none}
+.pf-ava .side-photo{width:104px;height:104px;font-size:34px}
+.pf-ava-edit{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);font-size:11px;padding:3px 9px;border-radius:99px;background:#000c;border:1px solid #ffffff26;color:#fff;opacity:0;transition:opacity .16s}
+.pf-ava:hover .pf-ava-edit,.pf-ava:focus-visible .pf-ava-edit{opacity:1}
+.pf-main{min-width:0}.pf-main h1{font-size:clamp(26px,2.6vw,38px);font-weight:650;letter-spacing:-.02em;margin:0 0 10px;overflow-wrap:anywhere}
+.pf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pf-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:#ffffff0d;border:1px solid #ffffff14;font-size:13px;color:#d7d7db;max-width:100%;overflow-wrap:anywhere}
+.pf-sub{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600}
+.pill.on{background:#0bf15f1f;color:#0bf15f;border:1px solid #0bf15f40}
+.pill.off{background:#ffffff0d;color:#a1a1a6;border:1px solid #ffffff1a}
+.pill-date{font-size:13px;color:#a1a1a6}
+.pf-ig{font-size:14px;line-height:1.5;color:#a1a1a6;padding:16px 18px;border-radius:16px;background:#ffffff06;border:1px dashed #ffffff1f;display:flex;flex-direction:column;gap:4px}
+.pf-ig a{color:#fff;text-decoration:underline}.pf-ig p{margin:0}.pf-ig small{font-size:12px;color:#87878b}.pf-ig span{font-size:13px}
+.pf-cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.pf-cols>.pf-card{margin-bottom:0}
+.pf-cols+.pf-logout{margin-top:16px}
+.pf-ref-big{font-size:clamp(26px,2.4vw,34px);font-weight:700;color:#0bf15f;line-height:1.15}
+.pf-ref-link{display:flex;gap:10px;margin:16px 0 6px}.pf-ref-link .input{flex:1;min-width:0;height:48px}
+.pf-money{font-size:14px;color:#a1a1a6;margin:12px 0 0;line-height:1.5}.pf-money b{color:#fff;font-weight:600}.pf-money a{color:#fff;text-decoration:underline;white-space:nowrap}
+.pf-tier{margin-top:20px;padding-top:18px;border-top:1px solid #ffffff12}
+.pf-tier-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.pf-lock{margin-left:auto;font-size:13px;color:#a1a1a6;padding:4px 10px;border-radius:99px;background:#ffffff0a}.pf-lock.open{color:#0bf15f;background:#0bf15f17}
+.pf-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pf-rw{display:flex;flex-direction:column;gap:8px;padding:8px 8px 10px;border-radius:14px;background:#ffffff06;border:1px solid #ffffff10;min-width:0}
+.pf-rw img,.pf-rw-ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#ffffff0a;display:grid;place-items:center;font-size:28px;filter:grayscale(.6) brightness(.75)}
+.pf-rw.open img,.pf-rw.open .pf-rw-ph{filter:none}.pf-rw.open{border-color:#0bf15f40}
+.pf-rw b{font-size:13px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.pf-rw-chip{align-self:flex-start;font-size:12px;padding:4px 9px;border-radius:99px;background:#ffffff0f;color:#a1a1a6;border:0}
+button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#0bf15f;color:#04210d;font-weight:600}
+.pf-more{display:inline-block;margin-top:16px;font-size:14px;color:#fff;font-weight:600}.pf-more:hover{color:#0bf15f}
+.pf-menu{padding:8px}
+.pf-menu a,.pf-menu-off{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border-radius:14px;font-size:15px;color:#fff}
+.pf-menu a:hover{background:#ffffff0a}.pf-menu a i{font-style:normal;color:#87878b;font-size:20px;line-height:1}
+.pf-menu a+a,.pf-menu a+.pf-menu-off,.pf-menu-off+a,.pf-menu-off+.pf-menu-off{border-top:1px solid #ffffff0c}
+.pf-menu-off{color:#a1a1a6}.pf-menu-off small{color:#87878b}
+.pf-logout{cursor:pointer;color:#ff978b;font-weight:600;font-size:15px;text-align:center;padding:18px}.pf-logout:hover{background:#1c1c1f}
+.pf-back{display:inline-flex;align-items:center;gap:4px;color:#a1a1a6;font-size:14px;margin:6px 0 2px}.pf-back:hover{color:#fff}
+.pf-form{max-width:640px}
+.pf-ava-row{display:flex;align-items:center;gap:16px;margin-bottom:20px}.pf-ava-row .side-photo{width:72px;height:72px;font-size:26px}.pf-ava-row small{display:block;margin-top:4px}
+.pf-ava-row .pf-ava-edit{opacity:1;bottom:-6px}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.pf-text{max-width:760px;white-space:pre-line;line-height:1.65;font-size:15px;color:#d7d7db}
+.pf-faq{max-width:760px;padding:8px 18px}
+.pf-faq details{padding:14px 0}.pf-faq details+details{border-top:1px solid #ffffff0e}
+.pf-faq summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.pf-faq summary::-webkit-details-marker{display:none}.pf-faq summary:after{content:"+";color:#87878b;font-weight:400}.pf-faq details[open] summary:after{content:"–"}
+.pf-faq p{margin:10px 0 0;color:#a1a1a6;line-height:1.6;white-space:pre-line}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:1100px){.pf-top{grid-template-columns:auto minmax(0,1fr)}.pf-ig{grid-column:1/-1}.pf-cols{grid-template-columns:1fr}}
+@media(max-width:600px){.pf-card{padding:18px;border-radius:18px}.pf-top{grid-template-columns:1fr;justify-items:start;gap:14px}.pf-ava .side-photo{width:84px;height:84px;font-size:28px}
+  .pf-ref-link{flex-direction:column}.pf-ref-link .primary{width:100%}.pf-rewards{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-two{grid-template-columns:1fr}.pf-lock{margin-left:0}}
+
+/* ── управление подпиской как у ФАЗЫ ── */
+.bill-prod{background:#161618;border:1px solid #ffffff12;border-radius:22px;padding:22px;margin-bottom:16px;max-width:980px}
+.bill-prod .bill-head h3{font-size:20px}
+.bill-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.bill-box{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:18px;background:#ffffff06;border:1px solid #ffffff10;min-width:0}
+.bill-box-h{font-size:12px;color:#87878b;text-transform:uppercase;letter-spacing:.06em;font-family:'JetBrains Mono',monospace}
+.pm{display:flex;align-items:center;gap:12px;margin:10px 0 2px}
+.pm-ico{display:grid;place-items:center;width:46px;height:34px;border-radius:8px;background:linear-gradient(135deg,#2a2a2e,#1b1b1e);border:1px solid #ffffff1f;color:#d7d7db;flex:none}.pm-ico svg{width:22px;height:22px}
+.pm-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.pm-t b{font-size:16px;overflow-wrap:anywhere}.pm-t small{font-size:12px;color:#87878b}
+.pm-mask{font-family:'JetBrains Mono',monospace;font-size:14px;color:#d7d7db;letter-spacing:.06em}
+.pm-note{font-size:12px;color:#87878b;margin:2px 0 0}
+.pm-add{align-self:flex-start;margin-top:auto;height:40px}.bill-box .pm-add{margin-top:14px}
+.nx-date{font-size:clamp(22px,2.2vw,30px);font-weight:700;letter-spacing:-.02em;margin-top:8px;line-height:1.15}
+.nx-meta{font-size:14px;color:#a1a1a6;line-height:1.5}.nx-meta b{color:#fff}
+.nx-left{display:flex;gap:8px;align-items:baseline;font-size:14px;margin-top:6px}
+.nx-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}.nx-act .primary,.nx-act .secondary{height:40px}
+.nx-cancel{background:none;border:0;color:#ec5748;font-weight:600;font-size:14px;padding:8px 4px;cursor:pointer}.nx-cancel:hover{text-decoration:underline}
+@media(max-width:767px){.bill-prod{padding:16px;border-radius:18px}.bill-two{grid-template-columns:1fr}.bill-box{padding:16px}}
+
+/* админка: тексты и жалобы */
+.tx-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px;padding:10px;border-radius:12px;border:1px solid var(--line)}
+.tx-row .fq{grid-column:1}.tx-row .fa{grid-column:1;min-height:70px}.tx-row [data-delfaq]{grid-column:2;grid-row:1}
+.tx-row.two{grid-template-columns:1fr 1.4fr auto}
+.tag.warn{background:#2c2312;color:#ffb547}
+@media(max-width:767px){.tx-row.two{grid-template-columns:1fr}}

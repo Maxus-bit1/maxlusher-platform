@@ -1,4 +1,4 @@
-// Кабинет ученика: «Подписки и оплаты» (#/billing) и «Партнёрка» (#/partner) – по образцу ФАЗЫ.
+// Кабинет ученика: «Управление подпиской» (#/billing) и «Партнёрка» (#/partner) – по образцу ФАЗЫ.
 import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink } from './app.js';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
@@ -8,41 +8,74 @@ const alive = (v) => forever(v) || new Date(v).getTime() > Date.now();
 const PAY = { applied: ['Оплачено', 'ok'], pending: ['Ждёт привязки почты', 'warn'], refunded: ['Возврат', 'warn'], underpaid: ['Оплачено меньше цены', 'warn'], ignored: ['Не прошла', 'muted'], unmatched: ['На проверке', 'warn'] };
 const chip = (t, k) => `<span class="chip ${k}">${esc(t)}</span>`;
 
-// ── Подписки и оплаты ─────────────────────────────────────
+// ── Управление подпиской (как у ФАЗЫ): способ оплаты, следующее списание, история списаний ──
+const CARD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>';
+const time = (d) => new Date(d).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+const kassa = (p) => p === 'getcourse' ? 'GetCourse' : 'Prodamus';
+// способ оплаты из payment_type кассы: «СБП» → «СБП – быстрые платежи», карты → «Банковская карта»
+const methodName = (l) => {
+  const m = String(l.method || '').trim();
+  if (/сбп|sbp|система быстрых/i.test(m)) return 'СБП – быстрые платежи';
+  if (/visa|master|mir\b|мир\b|maestro|unionpay|card|карт|bank|банк/i.test(m)) return 'Банковская карта';
+  if (m) return m;
+  return l.provider === 'getcourse' ? 'GetCourse' : l.provider ? 'Банковская карта или СБП' : '';
+};
+// последние 4 цифры карты, если касса их прислала (в my_billing сейчас нет – покажется, когда добавим поле)
+const cardMask = (l) => { for (const k of ['card_last4', 'last4', 'card_mask', 'masked_pan', 'pan', 'card', 'card_number']) { const d = String(l[k] ?? '').replace(/\D/g, ''); if (d.length >= 4) return d.slice(-4); } return ''; };
+
+function addCardModal(pid) {
+  if (S.viewAs) return toast('Это режим просмотра – кнопки не работают');
+  const bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal" style="max-width:480px" role="dialog" aria-modal="true"><h2>Добавить карту</h2>
+    <p>Данные карты хранит касса Prodamus – на платформе их нет. Новая карта привязывается при следующей оплате: оплати продление этой картой, и следующие списания пойдут с неё.</p>
+    <div class="row" style="margin-top:18px"><a class="primary" href="#/pay/${esc(pid)}" data-x>Оплатить и привязать</a><button class="secondary" type="button" data-x>Отмена</button></div></div>`;
+  bg.addEventListener('mousedown', (e) => { if (e.target === bg) bg.remove(); });
+  bg.querySelectorAll('[data-x]').forEach((x) => x.addEventListener('click', () => bg.remove()));
+  document.body.appendChild(bg);
+}
+
 export async function viewBilling({ $app, shell }) {
   $app.innerHTML = shell('#/profile', '<div class="muted">Загрузка…</div>');
   let data;
   if (S.viewAs) data = { products: S.grants.map((g) => ({ product_id: g.product_id, title: S.products.find((p) => p.id === g.product_id)?.title || 'Продукт', active_until: g.active_until, source: 'просмотр' })), payments: [] };
-  else { const r = await sb.rpc('my_billing'); if (r.error) { $app.innerHTML = shell('#/profile', `<div class="empty-collection">Не удалось загрузить: ${esc(r.error.message)}</div>`); return; } data = r.data; }
+  else { const r = await sb.rpc('my_billing'); if (r.error) { $app.innerHTML = shell('#/profile', `<div class="empty-collection">Не удалось загрузить: ${esc(r.error.message)}</div>`); return; } data = r.data || { products: [], payments: [] }; }
+  const products = data.products || [], payments = data.payments || [];
   const card = (x) => {
-    const on = alive(x.active_until); const l = x.last || {}; const rec = l.billing === 'recurring'; const off = !!x.autorenew_off_at;
-    return `<div class="cm-box bill">
-      <div class="bill-head"><div><small class="muted">Продукт</small><h3>${esc(x.title)}</h3></div>${on ? chip(rec && !off ? 'Подписка активна' : 'Доступ открыт', 'ok') : chip('Доступ закончился', 'warn')}</div>
-      <div class="bill-grid">
-        <div class="bill-cell"><small>Осталось</small><b>${on ? timerHtml(x.active_until) : '—'}</b><span class="muted">${esc(untilLabel(x.active_until))}</span></div>
-        ${rec && on && !forever(x.active_until) ? `<div class="bill-cell"><small>${off ? 'Автопродление выключено' : 'Следующее списание'}</small><b>${off ? 'не будет' : day(x.active_until)}</b><span class="muted">${off ? 'доступ закончится в эту дату' : rub(l.price || l.amount) + ' · ' + (l.provider === 'getcourse' ? 'GetCourse' : 'Prodamus')}</span></div>`
-          : `<div class="bill-cell"><small>Оплата</small><b>${l.at ? (rec ? 'Подписка' : 'Разовая') : x.source === 'manual' ? 'Выдан вручную' : '—'}</b><span class="muted">${l.at ? rub(l.amount) + ' · ' + day(l.at) : ''}</span></div>`}
-        <div class="bill-cell"><small>Способ оплаты</small><b>${l.provider ? (l.provider === 'getcourse' ? 'GetCourse' : 'Prodamus') : '—'}</b><span class="muted">${esc(l.method || (l.provider ? 'карта или СБП' : ''))}</span></div>
-      </div>
-      <div class="row" style="margin-top:14px;flex-wrap:wrap">
-        <a class="secondary" href="#/pay/${x.product_id}" style="height:40px">${on ? 'Продлить' : 'Вернуть доступ'}</a>
-        ${rec && on && !forever(x.active_until) ? `<button class="secondary ${off ? '' : 'danger-text'}" data-renew="${x.product_id}|${off ? 1 : 0}" style="height:40px">${off ? 'Включить автопродление' : 'Отменить подписку'}</button>` : ''}
-      </div>
-      ${rec ? '<p class="hint" style="margin-top:10px">Данные карты хранит касса Prodamus – на платформе их нет. Сменить карту: оплати продление новой картой или открой ссылку из письма Prodamus о подписке.</p>' : ''}
-    </div>`;
+    const on = alive(x.active_until), l = x.last || {}, rec = l.billing === 'recurring', off = !!x.autorenew_off_at, inf = forever(x.active_until);
+    const sub = rec && on && !inf, pid = esc(x.product_id), last4 = cardMask(l);
+    const left = `<div class="bill-box"><small class="bill-box-h">Способ оплаты</small>
+      ${l.at ? `<div class="pm"><span class="pm-ico">${CARD_ICON}</span><div class="pm-t"><b>${esc(methodName(l))}</b>${last4 ? `<span class="pm-mask">•••• ${esc(last4)}</span>` : '<small>данные карты появятся после первого списания</small>'}</div>${on ? '<span class="chip ok">активная</span>' : ''}</div>
+        <p class="pm-note">Касса: ${kassa(l.provider)}${l.tariff ? ' · тариф «' + esc(l.tariff) + '»' : ''}</p>`
+        : `<p class="muted" style="margin:10px 0">${x.source === 'manual' ? 'Доступ выдан вручную – оплат не было.' : x.source === 'просмотр' ? 'В режиме просмотра оплаты не показываются.' : 'Оплат пока не было.'}</p>`}
+      <button class="secondary pm-add" type="button" data-addcard="${pid}">+ Добавить карту</button></div>`;
+    const right = `<div class="bill-box"><small class="bill-box-h">${sub ? (off ? 'Автопродление выключено' : 'Следующее списание') : 'Доступ'}</small>
+      ${sub && !off ? `<div class="nx-date">${day(x.active_until)}</div><div class="nx-meta">в ${time(x.active_until)} · <b>${rub(l.price || l.amount)}</b> · спишем с карты</div>`
+        : sub ? `<div class="nx-date">до ${day(x.active_until)}</div><div class="nx-meta">Автопродление выключено, доступ до ${day(x.active_until)}. Списаний больше не будет.</div>`
+        : on ? `<div class="nx-date">${inf ? 'Навсегда' : 'до ' + day(x.active_until)}</div><div class="nx-meta">${inf ? 'доступ без срока' : 'разовая оплата – автосписаний нет'}</div>`
+        : `<div class="nx-date">Доступ закончился</div><div class="nx-meta">${esc(untilLabel(x.active_until))}</div>`}
+      ${on && !inf ? `<div class="nx-left"><span class="muted">Осталось</span>${timerHtml(x.active_until)}</div>` : ''}
+      <div class="nx-act"><a class="secondary" href="#/pay/${pid}">${on ? 'Продлить' : 'Вернуть доступ'}</a>
+        ${sub ? (off ? `<button class="primary" type="button" data-renew="${pid}|1">Включить снова</button>` : `<button class="nx-cancel" type="button" data-renew="${pid}|0">Отменить подписку</button>`) : ''}</div></div>`;
+    return `<section class="bill-prod"><div class="bill-head"><div><small class="muted">Продукт</small><h3>${esc(x.title)}</h3></div>${on ? chip(sub && !off ? 'Подписка активна' : 'Доступ открыт', 'ok') : chip('Доступ закончился', 'warn')}</div>
+      <div class="bill-two">${left}${right}</div>
+      ${rec ? '<p class="hint" style="margin-top:10px">Данные карты хранит касса Prodamus – на платформе их нет. Сменить карту: оплати продление новой картой или открой ссылку из письма Prodamus о подписке.</p>' : ''}</section>`;
   };
-  $app.innerHTML = shell('#/profile', `<div class="eyebrow"><a href="#/profile">Профиль</a></div><h1 class="page">Подписки и оплаты</h1>
-    ${data.products.length ? data.products.map(card).join('') : '<div class="empty-collection">Покупок пока нет. <a href="#/pay" style="text-decoration:underline">Все продукты</a></div>'}
-    <div class="cm-box"><h3>История оплат</h3>${data.payments.length ? `<table class="table"><thead><tr><th>Дата</th><th>Продукт</th><th>Сумма</th><th>Статус</th><th>Касса</th></tr></thead><tbody>
-      ${data.payments.map((p) => { const [t, k] = PAY[p.status] || [p.status, 'muted']; return `<tr><td>${day(p.at)}</td><td>${esc(p.product || '')}</td><td>${rub(p.amount)}</td><td>${chip(t, k)}</td><td>${p.provider === 'getcourse' ? 'GetCourse' : 'Prodamus'}</td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">Оплат пока не было.</p>'}</div>`);
-  $app.querySelectorAll('[data-renew]').forEach((b) => b.onclick = async () => {
+  const many = new Set(payments.map((p) => p.product)).size > 1;
+  $app.innerHTML = shell('#/profile', `<a class="pf-back" href="#/profile">‹ Назад</a><h1 class="page">Управление подпиской</h1>
+    ${products.length ? products.map(card).join('') : '<div class="empty-collection">Покупок пока нет. <a href="#/pay" style="text-decoration:underline">Все продукты</a></div>'}
+    <section class="bill-prod"><h3 style="margin:0 0 12px">История списаний</h3>${payments.length ? `<div class="tbl-wrap"><table class="table"><thead><tr><th>Дата</th>${many ? '<th>Продукт</th>' : ''}<th>Сумма</th><th>Статус</th><th>Способ оплаты</th></tr></thead><tbody>
+      ${payments.map((p) => { const [t, k] = PAY[p.status] || [p.status, 'muted']; return `<tr><td>${day(p.at)}</td>${many ? `<td>${esc(p.product || '')}</td>` : ''}<td>${rub(p.amount)}</td><td>${chip(t, k)}</td><td>${esc(p.method ? methodName(p) : kassa(p.provider))}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">Списаний пока не было.</p>'}</section>`);
+  $app.querySelectorAll('[data-addcard]').forEach((b) => b.addEventListener('click', () => addCardModal(b.dataset.addcard)));
+  $app.querySelectorAll('[data-renew]').forEach((b) => b.addEventListener('click', async () => {
     const [pid, on] = b.dataset.renew.split('|');
     if (S.viewAs) return toast('Это режим просмотра – кнопки не работают');
     if (on === '0' && !confirm('Отменить подписку? Списаний больше не будет, доступ сохранится до конца оплаченного срока.')) return;
+    b.disabled = true;
     const { data: r, error } = await sb.rpc('set_autorenew', { p_product: pid, p_on: on === '1' });
+    b.disabled = false;
     if (error || r?.status !== 'ok') return toast('Не получилось. Напиши в поддержку.');
     toast(on === '1' ? 'Автопродление включено' : 'Подписка отменена – доступ сохранится до конца срока'); viewBilling({ $app, shell });
-  });
+  }));
 }
 
 // ── Партнёрка ─────────────────────────────────────────────

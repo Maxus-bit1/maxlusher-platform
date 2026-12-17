@@ -181,6 +181,9 @@ const courseProgress = (cid) => { const ls = lessonsOf(cid); const d = ls.filter
 
 // ── каркас (как в ФАЗЕ: плавающая боковая панель, на телефоне – нижняя) ──
 const initials = () => (S.profile?.name || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+export const httpsUrl = (u) => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
+// круглое фото: загруженное (только https) или инициалы
+const photo = () => { const u = httpsUrl(S.profile?.avatar_url); return `<span class="side-photo">${u ? `<img src="${esc(u)}" alt="">` : esc(initials())}</span>`; };
 function shell(active, inner) {
   const nav = [['#/', 'home', 'Уроки'], ['#/saved', 'mark', 'Сохранённые']];
   if (isAdmin()) nav.push(['#/admin', 'gear', 'Админка']);
@@ -190,17 +193,18 @@ function shell(active, inner) {
   return `<aside class="side">
       <a class="side-brand" href="#/"><i></i>${esc(CONFIG.name)}</a>
       <nav>${nav.map(([h, i, t]) => `<a href="${h}" class="${active === h ? 'chosen' : ''}">${I[i]}<span>${t}</span></a>`).join('')}
-        <a href="#/profile" class="side-mobile-user ${active === '#/profile' ? 'chosen' : ''}"><span class="side-photo">${esc(initials())}</span></a></nav>
+        <a href="#/profile" class="side-mobile-user ${active === '#/profile' ? 'chosen' : ''}">${photo()}</a></nav>
       <button class="announce" data-act="announce">${I.tg}<span>Эфиры / Анонсы</span></button>
       <div class="side-bottom">
         <div class="side-meter"><div><span>Усвоено материала</span><b>${pct}%</b></div><span class="track"><i style="width:${pct}%"></i></span></div>
-        <a class="side-user" href="#/profile"><span class="side-photo">${esc(initials())}</span><span><b>${esc(S.profile?.name || '')}</b><small>${esc(st)}</small></span></a>
+        <a class="side-user" href="#/profile">${photo()}<span><b>${esc(S.profile?.name || '')}</b><small>${esc(st)}</small></span></a>
       </div>
     </aside>
     <main class="work">${S.viewAs ? `<div class="viewas"><span>👁 Глазами ученика: <b>${esc(S.viewAs.label)}</b> · кнопки, которые что-то меняют, не работают</span><button class="secondary" data-act="stopview">Выйти из просмотра</button></div>` : ''}${inner}</main>`;
 }
 document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-act="stopview"]')) return stopViewAs();
+  if (e.target.closest('[data-act="reload"]')) return location.reload();
   if (e.target.closest('[data-act="logout"]')) { await sb.auth.signOut(); location.hash = '#/'; }
   if (e.target.closest('[data-act="announce"]')) { if (CONFIG.supportTelegram) window.open(CONFIG.supportTelegram, '_blank', 'noopener'); else toast('Анонсов пока нет. Здесь будут ссылки на ближайшие эфиры в Telegram.'); }
 });
@@ -536,64 +540,199 @@ function viewSaved() {
   $app.innerHTML = shell('#/saved', `<div class="eyebrow">Закладки</div><h1 class="page">Сохранённые</h1><p class="salute">Уроки, к которым хочешь вернуться.</p>
     ${ls.length ? `<div class="collection">${ls.map(newCard).join('')}</div>` : '<div class="empty-collection">Пока нет сохранённых уроков. Нажми на закладку в уроке, чтобы сохранить.</div>'}`);
 }
-function viewProfile() {
-  const myProds = S.grants.map((g) => ({ g, p: S.products.find((x) => x.id === g.product_id) })).filter((x) => x.p);
-  $app.innerHTML = shell('#/profile', `<div class="cm-head"><span class="side-photo">${esc(initials())}</span><div><h1>${esc(S.profile?.name || '')}</h1><small>${esc(who())}</small></div></div>
-    <div class="cm-box"><div class="cm-row"><span>Мои продукты</span><span>${isAdmin() ? '<span class="status-ok">Администратор – всё открыто</span>' : myProds.length ? myProds.map(({ g, p }) => `<div class="acc-line"><a href="#/pay/${p.id}" class="status-ok" style="text-decoration:underline">${esc(p.title)}</a> <span class="muted">осталось</span> ${timerHtml(g.active_until)}</div>`).join('') : '<span class="muted">Пока ничего не открыто</span>'}${isAdmin() ? '' : ` <a class="secondary" href="#/pay" style="height:36px;margin-top:8px">Все продукты</a>`}</span></div>
-      <div class="cm-row"><span>Почта</span>${emailCell()}</div>
-      <div class="cm-row"><span>Telegram</span>${S.profile?.telegram_id ? `<span class="status-ok">Привязан${S.profile.telegram_username ? ' · @' + esc(S.profile.telegram_username) : ''}</span>` : '<button class="secondary" id="tglink">Привязать Telegram</button>'}</div></div>
-    <div class="cm-box menu-box"><a href="#/billing"><span>💳</span><b>Подписки и оплаты</b><small>сроки доступа, автопродление, история оплат</small></a><a href="#/partner"><span>🎁</span><b>Партнёрка</b><small>твоя ссылка, деньги и награды за друзей</small></a></div>
-    <div class="cm-box"><h3>Редактировать профиль</h3><div class="field"><label>Имя</label><input class="input" id="pn" value="${esc(S.profile?.name || '')}"></div><button class="primary" id="ps">Сохранить</button></div>
-    <div class="row">${isAdmin() ? '<a class="secondary" href="#/admin">Админка</a>' : ''}<button class="secondary danger-text" data-act="logout">Выйти из аккаунта</button></div>`);
-  document.getElementById('tglink')?.addEventListener('click', () => telegramFlow({ link: true, onLinked: reload }));
-  bindEmailLink();
-  document.getElementById('ps').onclick = async () => {
-    if (S.viewAs) return toast('Режим просмотра');
-    const name = document.getElementById('pn').value.trim(); if (!name) return toast('Укажи имя');
-    const { error } = await sb.from('profiles').update({ name }).eq('id', S.session.user.id);
-    if (error) return toast('Не получилось сохранить'); S.profile.name = name; toast('Профиль сохранён'); route();
-  };
+// ── профиль (как у ФАЗЫ) ────────────────────────────────
+const AVA_MAX = 2 * 1024 * 1024, AVA_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
+const dmy = (v) => new Date(v).toLocaleDateString('ru-RU');
+const rubs = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
+const igNick = (v) => String(v || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+const tgNick = (v) => String(v || '').trim().replace(/^https?:\/\/t\.me\//i, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+const roView = (what = 'сохранение') => { if (!S.viewAs) return false; toast('Режим просмотра – ' + what + ' выключено'); return true; };
+// самая поздняя дата активного доступа: зелёная пилюля «Подписка активна» или серая «Подписки нет»
+function subPill() {
+  const gs = S.grants.filter((g) => liveUntil(g.active_until));
+  if (!gs.length) return isAdmin() ? '<span class="pill on">● Администратор – всё открыто</span>' : '<a class="pill off" href="#/pay">Подписки нет · оформить ›</a>';
+  if (gs.some((g) => /infinity/i.test(String(g.active_until)))) return '<a class="pill on" href="#/billing">● Подписка активна</a><span class="pill-date">навсегда</span>';
+  const last = gs.reduce((a, g) => new Date(g.active_until) > new Date(a) ? g.active_until : a, gs[0].active_until);
+  return `<a class="pill on" href="#/billing">● Подписка активна</a><span class="pill-date">до ${dmy(last)}</span>`;
 }
-// ── почта для вошедших через Telegram ──────────────────
-// Без настоящей почты оплату из GetCourse не с чем сопоставить. Стандартная смена почты Supabase
-// не принимает служебный адрес, поэтому: код на почту (функция link-email) → ввод кода → сервер меняет почту.
-const tgOnly = () => (S.session?.user?.email || '').endsWith('@telegram.invalid');
-let emailStep = null; // { email } – код отправлен, ждём ввода
-function emailCell() {
+const PROFILE_MENU = () => {
   const u = S.session.user;
-  if (!tgOnly()) return `<span>${esc(u.email)}</span>`;
-  if (emailStep) return `<span class="email-link"><span class="muted">Код отправлен на ${esc(emailStep.email)}</span>
-    <input class="input" id="em-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр" style="max-width:110px">
-    <button class="secondary" id="em-ok" style="height:36px">Подтвердить</button>
-    <button class="secondary" id="em-resend" style="height:36px">Ещё раз</button>
-    <button class="secondary" id="em-other" style="height:36px">Другая почта</button></span>`;
-  return `<span class="email-link"><input class="input" id="em-new" type="email" autocomplete="email" placeholder="you@mail.ru" style="max-width:240px">
-    <button class="secondary" id="em-go" style="height:36px">Прислать код</button></span>`;
+  const m = [['#/profile/edit', 'Редактировать профиль'], ['#/profile/email', tgOnly() ? 'Привязать e-mail' : u.app_metadata?.email_unverified === true ? 'Подтвердить или изменить e-mail' : 'Изменить e-mail'],
+    ['#/profile/password', 'Изменить пароль'], ['#/profile/rules', 'Правила сообщества'], ['#/profile/support', 'Служба заботы'], ['#/profile/faq', 'Вопрос-ответ'],
+    ['#/profile/report', 'Сообщить о нарушении'], ['#/profile/legal', 'Оферта и политики'], ['#/billing', 'Управление подпиской'], ['#/partner', 'Партнёрка']];
+  if (isAdmin()) m.push(['#/admin', 'Админка']);
+  return m;
+};
+const PROFILE_SUBS = { edit: () => viewProfileEdit(), email: () => viewProfileEmail(), password: () => viewProfilePassword(), report: () => viewProfileReport(),
+  rules: () => viewProfileText('rules'), faq: () => viewProfileText('faq'), legal: () => viewProfileText('legal'), support: () => viewProfileText('support') };
+const avaFile = '<input type="file" id="pf-file" accept="image/png,image/jpeg,image/webp" hidden>';
+const avaBtn = () => `<button class="pf-ava" id="pf-ava" type="button" aria-label="Загрузить фото">${photo()}<span class="pf-ava-edit">Фото</span></button>`;
+
+async function viewProfile(sub) {
+  if (sub) return Object.hasOwn(PROFILE_SUBS, sub) ? await PROFILE_SUBS[sub]() : (location.hash = '#/profile');
+  const p = S.profile || {}, ig = igNick(p.instagram);
+  $app.innerHTML = shell('#/profile', `<section class="pf-card pf-top">
+      ${avaBtn()}${avaFile}
+      <div class="pf-main"><h1>${esc(p.name || who())}</h1>
+        ${p.city || p.profession ? `<div class="pf-chips">${p.city ? `<span class="pf-chip">📍 ${esc(p.city)}</span>` : ''}${p.profession ? `<span class="pf-chip">💼 ${esc(p.profession)}</span>` : ''}</div>` : ''}
+        <div class="pf-sub">${subPill()}</div></div>
+      <div class="pf-ig">${ig ? `<small>Instagram</small><a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a><span>Скоро здесь появится рост подписчиков.</span>`
+        : '<p>Укажи свой Instagram <a href="#/profile/edit">в профиле</a> – здесь появится рост подписчиков.</p>'}</div>
+    </section>
+    <div class="pf-cols">
+      <section class="pf-card pf-ref" id="pf-ref"><h3 class="pf-h">Твоя реферальная ссылка</h3><div class="muted">Загрузка…</div></section>
+      <nav class="pf-card pf-menu">${PROFILE_MENU().map(([h, t]) => `<a href="${h}"><span>${esc(t)}</span><i>›</i></a>`).join('')}</nav>
+    </div>
+    <button class="pf-card pf-logout" data-act="logout" type="button">Выйти из аккаунта</button>`);
+  bindAvatar();
+  loadRefCard();
+}
+// фото профиля: бакет avatars, папка <uid>/
+function bindAvatar() {
+  const b = document.getElementById('pf-ava'), f = document.getElementById('pf-file'); if (!b || !f) return;
+  b.addEventListener('click', () => { if (roView('смена фото')) return; f.click(); });
+  f.addEventListener('change', async () => {
+    const file = f.files?.[0]; f.value = ''; if (!file) return;
+    const ext = AVA_TYPES[file.type]; if (!ext) return toast('Подойдёт фото PNG, JPG или WEBP');
+    if (file.size > AVA_MAX) return toast('Фото больше 2 МБ – сожми и попробуй снова');
+    const uid = S.session.user.id, path = `${uid}/avatar-${Date.now()}.${ext}`;
+    b.disabled = true; toast('Загружаю фото…');
+    const up = await sb.storage.from('avatars').upload(path, file, { contentType: file.type, cacheControl: '3600', upsert: false });
+    if (up.error) { b.disabled = false; return toast('Не получилось загрузить фото'); }
+    const url = sb.storage.from('avatars').getPublicUrl(path).data?.publicUrl || '';
+    if (!httpsUrl(url)) { b.disabled = false; return toast('Не получилось загрузить фото'); }
+    const { error } = await sb.from('profiles').update({ avatar_url: url }).eq('id', uid);
+    b.disabled = false;
+    if (error) return toast('Не получилось сохранить фото');
+    S.profile.avatar_url = url; toast('Фото обновлено'); route();
+  });
+}
+// карточка «Твоя реферальная ссылка» – те же данные, что в #/partner
+async function loadRefCard() {
+  const box = document.getElementById('pf-ref'); if (!box) return;
+  const [m, rw] = await Promise.all([sb.rpc('my_partner'), sb.from('referral_rewards').select('*').eq('active', true).order('threshold').order('sort')]);
+  if (!box.isConnected) return;
+  if (m.error || !m.data) { box.innerHTML = `<h3 class="pf-h">Твоя реферальная ссылка</h3><p class="muted">Не удалось загрузить${m.error ? ': ' + esc(m.error.message) : ''}</p>`; return; }
+  const d = m.data, cfg = d.settings || {}, rewards = rw.data || [], paid = d.paid_count || 0, invited = d.invited || 0;
+  const link = refLink(d.code, d.target_slug);
+  const tiers = [...new Set(rewards.map((r) => r.threshold))];
+  const n = tiers.find((t) => paid < t) ?? tiers[tiers.length - 1];
+  const open = n != null && paid >= n, need = n != null ? n - paid : 0;
+  const friends = (k) => k + ' ' + plural(k, 'друга', 'друзей', 'друзей');
+  const lock = open ? '✓ открыто' : '🔒 ' + (paid ? 'нужно ещё ' + need + ' ' + plural(need, 'человек', 'человека', 'человек') : (n === 1 ? 'нужен 1 человек' : 'нужно ' + n + ' ' + plural(n, 'человек', 'человека', 'человек')));
+  const rwCell = (r) => { const img = httpsUrl(r.image_url);
+    const act = !open ? `<span class="pf-rw-chip">За ${friends(n)}</span>`
+      : r.file_path ? `<button class="pf-rw-chip go" type="button" data-file="${esc(r.file_path)}">⤓ Скачать</button>`
+      : r.manual ? '<span class="pf-rw-chip go">Свяжемся с тобой</span>'
+      : `<button class="pf-rw-chip go" type="button" data-link="${esc(r.id)}">Открыть</button>`;
+    return `<div class="pf-rw ${open ? 'open' : ''}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<div class="pf-rw-ph">🎁</div>'}<b>${esc(r.title)}</b>${act}</div>`; };
+  const money = !cfg.enabled ? '' : cfg.mode === 'fixed' ? `${rubs(cfg.fixed)} за каждого, кто оплатит по твоей ссылке`
+    : `${esc(cfg.percent)}% с ${cfg.scope === 'first' ? 'первой оплаты' : 'каждой оплаты'} каждого, кто пришёл по твоей ссылке`;
+  box.innerHTML = `<h3 class="pf-h">Твоя реферальная ссылка</h3>
+    <div class="pf-ref-big">${invited} ${plural(invited, 'человек', 'человека', 'человек')} по ссылке</div>
+    <small class="muted">${paid} ${plural(paid, 'оплатил', 'оплатили', 'оплатили')}</small>
+    <div class="pf-ref-link"><input class="input" readonly value="${esc(link)}" aria-label="Реферальная ссылка"><button class="primary" id="pf-refcopy" type="button">Скопировать</button></div>
+    ${S.viewAs ? '<p class="hint">Режим просмотра: показана ссылка администратора.</p>' : ''}
+    ${money ? `<p class="pf-money">💸 Деньги: <b>${money}</b>. <a href="#/partner">Баланс и вывод ›</a></p>` : ''}
+    ${n != null ? `<div class="pf-tier"><div class="pf-tier-head"><span class="ref-num">${n}</span><b>${n === 1 ? 'За одного приведённого' : 'За ' + n + ' ' + plural(n, 'приведённого', 'приведённых', 'приведённых')}</b><span class="pf-lock ${open ? 'open' : ''}">${lock}</span></div>
+      <div class="pf-rewards">${rewards.filter((r) => r.threshold === n).slice(0, 6).map(rwCell).join('')}</div></div>` : ''}
+    <a class="pf-more" href="#/partner">Подробнее о наградах ›</a>`;
+  box.querySelector('#pf-refcopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); } catch { toast('Выдели ссылку и скопируй вручную'); } });
+  box.querySelectorAll('[data-file]').forEach((x) => x.addEventListener('click', async () => {
+    const { data: s, error } = await sb.storage.from('reward-files').createSignedUrl(x.dataset.file, 600, { download: true });
+    if (error || !httpsUrl(s?.signedUrl)) return toast('Файл пока недоступен'); location.href = s.signedUrl;
+  }));
+  box.querySelectorAll('[data-link]').forEach((x) => x.addEventListener('click', async () => {
+    const { data: u } = await sb.rpc('reward_link', { p_id: x.dataset.link });
+    if (!httpsUrl(u)) return toast('Награда пока недоступна'); window.open(u, '_blank', 'noopener');
+  }));
+}
+const subPage = (title, inner) => { $app.innerHTML = shell('#/profile', `<a class="pf-back" href="#/profile">‹ Назад</a><h1 class="page">${esc(title)}</h1>${inner}`); };
+const stillOn = (hash) => location.hash === hash;
+
+// ── редактировать профиль ──
+function viewProfileEdit() {
+  const p = S.profile || {};
+  const f = (id, label, val, attrs = '') => `<div class="field"><label for="${id}">${label}</label><input class="input" id="${id}" value="${esc(val || '')}" ${attrs}></div>`;
+  subPage('Редактировать профиль', `<div class="pf-card pf-form">
+    <div class="pf-ava-row">${avaBtn()}${avaFile}<div><b>Фото профиля</b><small class="muted">PNG, JPG или WEBP до 2 МБ. Нажми на фото, чтобы заменить.</small></div></div>
+    ${f('pf-name', 'Имя', p.name, 'maxlength="80" autocomplete="name"')}
+    <div class="pf-two">${f('pf-city', 'Город', p.city, 'maxlength="60" placeholder="Москва"')}${f('pf-prof', 'Профессия', p.profession, 'maxlength="80" placeholder="Эксперт, продюсер…"')}</div>
+    <div class="pf-two">${f('pf-ig', 'Instagram', p.instagram ? '@' + igNick(p.instagram) : '', 'maxlength="64" placeholder="@username" autocomplete="off"')}${f('pf-tg', 'Ник в Telegram', p.tg_nick ? '@' + tgNick(p.tg_nick) : '', 'maxlength="64" placeholder="@username" autocomplete="off"')}</div>
+    <div class="field"><label>Вход через Telegram</label>${p.telegram_id ? `<span class="status-ok">Привязан${p.telegram_username ? ' · @' + esc(p.telegram_username) : ''}</span>` : '<div><button class="secondary" id="tglink" type="button">Привязать Telegram</button></div>'}</div>
+    <button class="primary" id="pf-save" type="button">Сохранить</button></div>`);
+  bindAvatar();
+  document.getElementById('tglink')?.addEventListener('click', () => { if (roView('привязка')) return; telegramFlow({ link: true, onLinked: reload }); });
+  document.getElementById('pf-save').addEventListener('click', async (e) => {
+    if (roView()) return;
+    const v = (id) => document.getElementById(id).value.trim();
+    const name = v('pf-name'); if (!name) return toast('Укажи имя');
+    const ig = igNick(v('pf-ig')); if (ig && !/^[a-z0-9._]{1,30}$/i.test(ig)) return toast('Проверь ник Instagram: латиница, цифры, точка и _');
+    const tg = tgNick(v('pf-tg')); if (tg && !/^[a-z0-9_]{3,32}$/i.test(tg)) return toast('Проверь ник Telegram: латиница, цифры и _');
+    const row = { name, city: v('pf-city').slice(0, 60) || null, profession: v('pf-prof').slice(0, 80) || null, instagram: ig || null, tg_nick: tg || null };
+    e.target.disabled = true; const { error } = await sb.from('profiles').update(row).eq('id', S.session.user.id); e.target.disabled = false;
+    if (error) return toast('Не получилось сохранить');
+    Object.assign(S.profile, row); toast('Профиль сохранён'); location.hash = '#/profile';
+  });
+}
+
+// ── почта: привязка (вход через Telegram), подтверждение своей, смена настоящей ──
+// Стандартная смена почты Supabase не принимает служебный адрес, поэтому: код на почту (функция link-email) → ввод кода → сервер меняет почту.
+const tgOnly = () => (S.session?.user?.email || '').endsWith('@telegram.invalid');
+let emailStep = null; // { email, needPw } – код отправлен, ждём ввода
+function viewProfileEmail() {
+  const u = S.session.user, unver = u.app_metadata?.email_unverified === true;
+  let inner;
+  if (emailStep) inner = `<p class="muted">Код отправлен на <b style="color:#fff">${esc(emailStep.email)}</b>. Введи 6 цифр из письма.</p>
+    <div class="row" style="margin-top:12px"><input class="input" id="em-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="max-width:160px">
+    <button class="primary" id="em-ok" type="button">Подтвердить</button></div>
+    <div class="row" style="margin-top:12px">${emailStep.needPw ? '' : '<button class="secondary" id="em-resend" type="button">Прислать ещё раз</button>'}<button class="secondary" id="em-other" type="button">Другая почта</button></div>`;
+  else if (tgOnly()) inner = `<p class="muted">Ты входишь через Telegram. Привяжи почту – на неё придут чеки, и по ней найдётся оплата.</p>
+    <div class="field" style="margin-top:14px"><label for="em-new">Почта</label><input class="input" id="em-new" type="email" autocomplete="email" placeholder="you@mail.ru"></div>
+    <button class="primary" id="em-go" type="button">Прислать код</button>`;
+  else inner = `<div class="cm-row" style="padding-top:0"><span class="muted">Текущая почта</span><span><b>${esc(u.email)}</b>${unver ? ' <span class="chip warn">не подтверждена</span>' : ''}</span></div>
+    ${unver ? `<p class="muted" style="margin:6px 0 12px">Подтверди почту – без этого оплаты по почте к аккаунту не привязываются.</p><button class="secondary" id="em-self" type="button">Подтвердить эту почту</button>` : ''}
+    <h3 style="margin-top:22px">Сменить почту</h3>
+    <div class="field"><label for="em-new">Новая почта</label><input class="input" id="em-new" type="email" autocomplete="email" placeholder="you@mail.ru"></div>
+    <div class="field"><label for="em-pw">Текущий пароль</label><input class="input" id="em-pw" type="password" autocomplete="current-password"></div>
+    <button class="primary" id="em-go" type="button">Прислать код на новую почту</button>`;
+  subPage(tgOnly() ? 'Привязать e-mail' : 'Изменить e-mail', `<div class="pf-card pf-form">${inner}</div>`);
+  bindEmailLink();
 }
 async function linkEmail(body) {
   try { return await callFn('link-email', body); } catch (e) { return { status: 'error', message: e.message }; }
 }
-async function sendEmailCode(email, btn) {
+async function sendEmailCode(email, btn, password) {
+  if (roView('смена почты')) return;
   if (!/^\S+@\S+\.\S+$/.test(email) || email.endsWith('@telegram.invalid')) return toast('Укажи корректную почту');
-  btn.disabled = true; const r = await linkEmail({ action: 'send', email }); btn.disabled = false;
+  const body = { action: 'send', email }; if (password) body.password = password;
+  btn.disabled = true; const r = await linkEmail(body); btn.disabled = false;
   if (r.status !== 'sent') return toast(r.message || 'Не получилось отправить код');
-  emailStep = { email }; toast('Код отправлен на ' + email); route();
+  emailStep = { email, needPw: !!password }; toast('Код отправлен на ' + email); route();
   setTimeout(() => document.getElementById('em-code')?.focus(), 50);
 }
 function bindEmailLink() {
-  const go = document.getElementById('em-go');
+  const u = S.session.user, go = document.getElementById('em-go');
   if (go) {
-    const inp = document.getElementById('em-new');
-    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); });
-    go.onclick = () => sendEmailCode(inp.value.trim().toLowerCase(), go);
+    const inp = document.getElementById('em-new'), pw = document.getElementById('em-pw');
+    [inp, pw].forEach((x) => x?.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); }));
+    go.addEventListener('click', () => {
+      const email = inp.value.trim().toLowerCase();
+      if (!tgOnly() && email === (u.email || '').toLowerCase()) return toast('Это и так твоя почта');
+      if (pw && !pw.value) return toast('Введи текущий пароль');
+      sendEmailCode(email, go, pw ? pw.value : '');
+    });
   }
+  const self = document.getElementById('em-self');
+  self?.addEventListener('click', () => sendEmailCode((u.email || '').toLowerCase(), self));
   document.getElementById('em-other')?.addEventListener('click', () => { emailStep = null; route(); });
   const rs = document.getElementById('em-resend');
-  if (rs) rs.onclick = () => sendEmailCode(emailStep.email, rs);
+  rs?.addEventListener('click', () => sendEmailCode(emailStep.email, rs));
   const ok = document.getElementById('em-ok'); if (!ok) return;
   const code = document.getElementById('em-code');
   code.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok.click(); });
-  ok.onclick = async () => {
+  ok.addEventListener('click', async () => {
+    if (roView('смена почты')) return;
     const c = code.value.replace(/\D/g, '');
     if (c.length !== 6) return toast('Код – 6 цифр из письма');
     ok.disabled = true; const r = await linkEmail({ action: 'verify', code: c }); ok.disabled = false;
@@ -601,8 +740,82 @@ function bindEmailLink() {
     emailStep = null;
     await sb.auth.refreshSession();
     const { data } = await sb.auth.getSession(); S.session = data.session;
-    toast('Почта привязана: ' + r.email); await reload();
-  };
+    toast('Почта привязана: ' + r.email); location.hash = '#/profile'; await reload();
+  });
+}
+
+// ── пароль: проверяем текущий входом на текущую почту, потом меняем ──
+function viewProfilePassword() {
+  if (tgOnly()) return subPage('Изменить пароль', `<div class="pf-card pf-form"><p class="muted">Ты входишь через Telegram – пароля у аккаунта нет. Сначала <a href="#/profile/email" style="text-decoration:underline">привяжи почту</a>, потом задай пароль через «Забыли пароль?» на экране входа.</p></div>`);
+  subPage('Изменить пароль', `<div class="pf-card pf-form">
+    <div class="field"><label for="pw-cur">Текущий пароль</label><input class="input" id="pw-cur" type="password" autocomplete="current-password"></div>
+    <div class="field"><label for="pw-new">Новый пароль</label><input class="input" id="pw-new" type="password" autocomplete="new-password" minlength="8"><span class="hint">Минимум 8 символов</span></div>
+    <div class="field"><label for="pw-new2">Повтори новый пароль</label><input class="input" id="pw-new2" type="password" autocomplete="new-password" minlength="8"></div>
+    <button class="primary" id="pw-save" type="button">Сменить пароль</button>
+    <p class="hint" style="margin-top:12px">Забыл текущий? Выйди из аккаунта и нажми «Забыли пароль?» на экране входа.</p></div>`);
+  document.getElementById('pw-save').addEventListener('click', async (e) => {
+    if (roView('смена пароля')) return;
+    const cur = document.getElementById('pw-cur').value, n = document.getElementById('pw-new').value, n2 = document.getElementById('pw-new2').value;
+    if (!cur) return toast('Введи текущий пароль');
+    if (n.length < 8) return toast('Новый пароль – минимум 8 символов');
+    if (n !== n2) return toast('Пароли не совпадают');
+    if (n === cur) return toast('Новый пароль совпадает с текущим');
+    const u = S.session.user; e.target.disabled = true;
+    const { data: si, error: se } = await sb.auth.signInWithPassword({ email: u.email, password: cur });
+    if (se || si?.user?.id !== u.id) { e.target.disabled = false; return toast('Неверный текущий пароль'); }
+    const { error } = await sb.auth.updateUser({ password: n });
+    e.target.disabled = false;
+    if (error) return toast('Не получилось: ' + error.message);
+    toast('Пароль изменён'); location.hash = '#/profile';
+  });
+}
+
+// ── правила, вопрос-ответ, документы, служба заботы – из site_settings 'pages' ──
+const TEXT_PAGES = { rules: 'Правила сообщества', faq: 'Вопрос-ответ', legal: 'Оферта и политики', support: 'Служба заботы' };
+async function viewProfileText(kind) {
+  const hash = location.hash, title = TEXT_PAGES[kind];
+  subPage(title, '<div class="muted">Загрузка…</div>');
+  const { data, error } = await sb.from('site_settings').select('value').eq('key', 'pages').maybeSingle();
+  if (!stillOn(hash)) return;
+  if (error) return subPage(title, `<div class="empty-collection">Не удалось загрузить: ${esc(error.message)}</div>`);
+  const pg = data?.value || {};
+  let inner;
+  if (kind === 'rules') inner = pg.rules ? `<div class="pf-card pf-text">${esc(pg.rules)}</div>` : '<div class="empty-collection">Правила скоро появятся.</div>';
+  else if (kind === 'faq') inner = (pg.faq || []).filter((x) => x?.q).length ? `<div class="pf-card pf-faq">${pg.faq.filter((x) => x?.q).map((x) => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a || '')}</p></details>`).join('')}</div>` : '<div class="empty-collection">Ответы скоро появятся.</div>';
+  else if (kind === 'legal') inner = (pg.legal || []).filter((x) => x?.title).length ? `<nav class="pf-card pf-menu">${pg.legal.filter((x) => x?.title).map((x) => httpsUrl(x.url)
+    ? `<a href="${esc(x.url)}" target="_blank" rel="noopener"><span>${esc(x.title)}</span><i>↗</i></a>` : `<div class="pf-menu-off"><span>${esc(x.title)}</span><small>скоро</small></div>`).join('')}</nav>` : '<div class="empty-collection">Документы скоро появятся.</div>';
+  else { const url = httpsUrl(pg.support_url) || httpsUrl(CONFIG.supportTelegram);
+    inner = `<div class="pf-card pf-form"><p class="muted">Вопрос по доступу, оплате или урокам – напиши нам, поможем.</p>
+      ${url ? `<a class="primary" href="${esc(url)}" target="_blank" rel="noopener" style="margin-top:14px">Написать в службу заботы</a>` : '<p style="margin-top:12px">Связь со службой заботы появится здесь скоро.</p>'}
+      <p class="hint" style="margin-top:14px">Нарушение в сообществе? <a href="#/profile/report" style="text-decoration:underline">Сообщи о нём</a>. Частые вопросы – в разделе <a href="#/profile/faq" style="text-decoration:underline">«Вопрос-ответ»</a>.</p></div>`; }
+  subPage(title, inner);
+}
+
+// ── сообщить о нарушении ──
+export const REPORT_KINDS = { spam: 'Спам или реклама', abuse: 'Оскорбления, травля', leak: 'Слив материалов', fraud: 'Мошенничество', other: 'Другое' };
+async function viewProfileReport() {
+  const hash = location.hash;
+  const { data: mine } = S.viewAs ? { data: [] } : await sb.from('reports').select('id,kind,text,status,created_at').order('created_at', { ascending: false }).limit(20);
+  if (!stillOn(hash)) return;
+  subPage('Сообщить о нарушении', `<div class="pf-card pf-form">
+    <p class="muted" style="margin-bottom:14px">Опиши, что случилось. Жалобу увидит только администратор.</p>
+    <div class="field"><label for="rp-kind">Что случилось</label><select class="input" id="rp-kind">${Object.entries(REPORT_KINDS).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div>
+    <div class="field"><label for="rp-text">Подробности</label><textarea class="input" id="rp-text" maxlength="2000" placeholder="Кто, где и что сделал"></textarea></div>
+    <div class="field"><label for="rp-link">Ссылка (необязательно)</label><input class="input" id="rp-link" maxlength="500" placeholder="https://…"></div>
+    <button class="primary" id="rp-go" type="button">Отправить</button></div>
+    ${(mine || []).length ? `<div class="pf-card"><h3 class="pf-h">Твои обращения</h3><div class="tbl-wrap"><table class="table"><thead><tr><th>Дата</th><th>Тема</th><th>Текст</th><th>Статус</th></tr></thead><tbody>
+      ${mine.map((r) => `<tr><td>${dmy(r.created_at)}</td><td>${esc(REPORT_KINDS[r.kind] || r.kind)}</td><td class="muted">${esc(r.text.length > 80 ? r.text.slice(0, 80) + '…' : r.text)}</td><td>${r.status === 'done' ? '<span class="chip ok">рассмотрено</span>' : '<span class="chip">на рассмотрении</span>'}</td></tr>`).join('')}</tbody></table></div></div>` : ''}`);
+  document.getElementById('rp-go').addEventListener('click', async (e) => {
+    if (roView('отправка')) return;
+    const kind = document.getElementById('rp-kind').value, text = document.getElementById('rp-text').value.trim(), link = document.getElementById('rp-link').value.trim();
+    if (text.length < 5) return toast('Опиши подробнее – хотя бы пару слов');
+    if (link && !/^https:\/\/\S+$/i.test(link)) return toast('Ссылка должна начинаться с https://');
+    e.target.disabled = true;
+    const { error } = await sb.from('reports').insert({ kind, text: text.slice(0, 2000), link: link || null });
+    e.target.disabled = false;
+    if (error) return toast(error.code === '42501' ? 'Слишком много обращений за час – попробуй позже' : 'Не получилось отправить');
+    toast('Спасибо! Жалоба отправлена'); viewProfileReport();
+  });
 }
 // ── оформление доступа ─────────────────────────────────
 // ссылка на оплату: Prodamus – с id ученика и адресом возврата; GetCourse – как есть
@@ -648,7 +861,7 @@ async function viewPay(params, pid) {
         <p style="font-size:28px;font-weight:700;margin:6px 0 16px">${t.price ? t.price.toLocaleString('ru-RU') + ({ USD: ' $', EUR: ' €' }[t.currency] || ' ₽') + (t.billing === 'recurring' ? `<span class="muted" style="font-size:15px;font-weight:400"> / ${t.months === 1 ? 'мес' : t.months + ' мес'}</span>` : '') : ''}</p>
         ${url ? `<a class="primary" href="${esc(url)}" target="_blank" rel="noopener" style="width:100%">${t.billing === 'recurring' ? 'Оформить подписку' : 'Оплатить'}</a>` : '<span class="secondary" style="width:100%;opacity:.5">Скоро</span>'}
         ${t.billing === 'recurring' ? '<p class="hint" style="margin-top:10px">Списание автоматически по окончании периода. Отменить можно в любой момент по ссылке из письма Prodamus.</p>' : ''}
-        ${t.provider === 'getcourse' ? `<p class="hint" style="margin-top:10px">${tgOnly() ? 'Сначала <a href="#/profile" style="text-decoration:underline">привяжи почту в профиле</a> – оплата найдёт тебя по ней.' : 'Оплачивай на ту же почту, что в платформе: ' + esc(S.session.user.email) + '.'}</p>` : ''}</div>`; }).join('')}</div>`
+        ${t.provider === 'getcourse' ? `<p class="hint" style="margin-top:10px">${tgOnly() ? 'Сначала <a href="#/profile/email" style="text-decoration:underline">привяжи почту в профиле</a> – оплата найдёт тебя по ней.' : 'Оплачивай на ту же почту, что в платформе: ' + esc(S.session.user.email) + '.'}</p>` : ''}</div>`; }).join('')}</div>`
       : '<div class="empty-collection">Варианты оплаты скоро появятся. Если хочешь купить сейчас – напиши в поддержку.</div>'}`);
   document.getElementById('prf')?.addEventListener('click', () => { location.hash = '#/pay/' + pid; reload(); });
 }
@@ -671,13 +884,13 @@ async function route() {
     if (parts[0] === 'course') return viewCourse(parts[1]);
     if (parts[0] === 'lesson') return await viewLesson(parts[1], params);
     if (parts[0] === 'saved') return viewSaved();
-    if (parts[0] === 'profile') return viewProfile();
+    if (parts[0] === 'profile') return await viewProfile(parts[1]);
     if (parts[0] === 'billing') { const m = await import('./cabinet.js'); return m.viewBilling({ $app, shell }); }
     if (parts[0] === 'partner') { const m = await import('./cabinet.js'); return m.viewPartner({ $app, shell }); }
     if (parts[0] === 'pay') return await viewPay(params, parts[1]);
     if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js'); return m.viewAdmin({ $app, shell, parts, params }); }
     notFound();
-  } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" onclick="location.reload()">Повторить</button></div>`); }
+  } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>`); }
 }
 window.addEventListener('hashchange', route);
 
@@ -687,7 +900,7 @@ async function boot() {
   S.session = data.session;
   if (recovering) return viewAuth('newpass');
   if (!S.session) return route();
-  try { await loadAll(); } catch (e) { console.error(e); $app.innerHTML = '<div class="boot">Нет связи с сервером. <button class="btn sm" onclick="location.reload()">Повторить</button></div>'; return; }
+  try { await loadAll(); } catch (e) { console.error(e); $app.innerHTML = '<div class="boot">Нет связи с сервером. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>'; return; }
   route();
 }
 sb.auth.onAuthStateChange((ev, session) => {
