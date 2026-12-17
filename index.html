@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>LUSHER</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta property="og:title" content="LUSHER">
+  <meta property="og:image" content="https://maxlusher.ru/img/mascot-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@200..900&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1797545000">
+  <!-- концепты оформления: тема хранится в браузере, переключатель – кнопка справа сверху -->
+  <link rel="stylesheet" id="theme-css">
+  <script>
+    window.THEMES = [['faza', 'Тёмная'], ['paper', 'Бумага'], ['dash', 'Панель'], ['glass', 'Стекло']];
+    (function () {
+      // основная тема – тёмная (как ФАЗА); концепты можно открыть по адресу ?theme=paper | dash | glass
+      var t = new URLSearchParams(location.search).get('theme') || 'faza';
+      document.documentElement.dataset.theme = t;
+      if (t !== 'faza') document.getElementById('theme-css').href = 'theme-' + t + '.css';
+    })();
+  </script>
+</head>
+<body>
+  <div id="app"><div class="boot">Загрузка…</div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <button id="theme-switch" type="button" aria-label="Сменить оформление"></button>
+  <script>
+    (function () {
+      var b = document.getElementById('theme-switch');
+      var cur = function () { return document.documentElement.dataset.theme; };
+      var label = function () { var t = THEMES.find(function (x) { return x[0] === cur(); }); b.textContent = '◐ ' + (t ? t[1] : ''); };
+      b.onclick = function () {
+        var i = THEMES.findIndex(function (x) { return x[0] === cur(); });
+        var n = THEMES[(i + 1) % THEMES.length][0];
+        document.documentElement.dataset.theme = n;
+        document.getElementById('theme-css').href = n === 'faza' ? '' : 'theme-' + n + '.css';
+        if (n === 'faza') document.getElementById('theme-css').removeAttribute('href');
+        label();
+      };
+      label();
+    })();
+  </script>
+  <script type="module" src="app.js?v=1797545000"></script>
+</body>
+</html>

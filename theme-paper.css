@@ -1,0 +1,230 @@
+/* Тема «журнал»: светлая бумага с зерном, тонкая сетка, курсивная антиква, мелкие подписи капсом, контурные «таблетки» со звёздочками.
+   Подключена поверх styles.css. Чтобы вернуть тёмный вариант (как в ФАЗЕ) – убрать строку с theme-paper.css в index.html. */
+:root{color-scheme:light;font-family:Inter,Arial,sans-serif;color:#151a16;background:#e9e8e3;
+  --ink:#151a16;--paper:#eeede8;--paper2:#f4f3ef;--hair:#151a1626;--hair2:#151a1614;
+  --muted:#6c6f6a;--dim:#7d807a;--line:var(--hair);--panel:transparent;--text:#151a16;--danger:#a23a2c;--ok:#2f5b3a;
+  --red:#151a16;--green:#151a16;--serif:'Instrument Serif',Georgia,serif;--display:var(--serif)}
+body{background:var(--paper);color:var(--ink)}
+/* зерно и сетка */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent calc(25% - .5px),var(--hair2) 25%,transparent calc(25% + .5px)),
+    linear-gradient(90deg,transparent calc(50% - .5px),var(--hair2) 50%,transparent calc(50% + .5px)),
+    linear-gradient(90deg,transparent calc(75% - .5px),var(--hair2) 75%,transparent calc(75% + .5px)),
+    linear-gradient(transparent 219px,var(--hair2) 220px,transparent 221px),
+    radial-gradient(ellipse 60% 50% at 85% 0%,#d9d7d0,transparent 70%),
+    radial-gradient(ellipse 50% 45% at 10% 100%,#dcdad3,transparent 70%),var(--paper)}
+body::after{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;opacity:.32;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+::selection{background:#151a16;color:#eeede8}
+button:focus-visible,a:focus-visible{outline-color:#151a16}
+small{color:var(--dim)}
+
+/* типографика: заголовки – курсивная антиква, подписи – мелкий капс */
+h1,h2,.resume-txt h2,.course-meta h1,.lesson-title h1,.auth h1,h1.page,.cm-head h1,.modal h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;text-transform:none}
+h1,.lesson-title h1{font-style:italic}
+.eyebrow,.course-kicker,.lesson-title small,.salute,.new-card small,.collection-item p,.episode small,.side-meter>div,.side-user small,.time,.badge,.fresh h2 span,.crumbs,.tag,.table th,.stat span,.auth-field label,.field label,.lesson-panel h4,.matches>div,.hit small{
+  font-family:Inter,Arial,sans-serif;font-size:10.5px!important;letter-spacing:.06em;text-transform:uppercase;font-weight:400;line-height:1.35}
+.eyebrow{color:var(--ink)}
+.eyebrow:before{content:"✦";font-size:9px}
+.eyebrow:after{background:var(--ink);opacity:.35;width:60px}
+
+/* бренд */
+.side-brand{font-family:var(--serif);font-style:italic;font-weight:400;font-size:34px;letter-spacing:-.02em;height:auto;line-height:1;margin-bottom:4px}
+.side-brand i{display:none}
+.side-brand::after{content:"обучение по выбору";display:block;font:400 8.5px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:6px 0 0 3px;position:absolute;transform:translateY(30px)}
+.side-brand{position:relative;padding-bottom:16px}
+
+/* боковая панель – без заливки, на волоске */
+.side{background:#f1f0ebcc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--hair);border-radius:0;top:0;left:0;bottom:0;width:268px;padding:28px 20px}
+.work{margin-left:268px;padding:32px 56px 80px}
+@media(min-width:1650px){.work{padding-left:300px}}
+.side nav a{color:#3c403b;border-radius:99px;min-height:42px;font-size:14px}
+.side nav a svg{width:19px;height:19px;stroke-width:1.4}
+.side nav .chosen,.side nav a:hover{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.announce{background:transparent;border:1px solid var(--ink);color:var(--ink);border-radius:99px;min-height:40px;font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;justify-content:space-between}
+.announce svg{color:var(--ink);width:16px}
+.announce::after{content:"✦";font-size:10px}
+.side-meter,.side-user{background:transparent;border:1px solid var(--hair);border-radius:0}
+.side-meter .track{background:var(--hair);height:2px}
+.side-user{color:var(--ink)}
+.side-user:hover{background:#151a160a}
+.side-photo{background:radial-gradient(circle at 35% 30%,#8a8c86,#2a2e29 75%);color:#eeede8;font-family:var(--serif);font-style:italic;font-weight:400}
+
+.track{background:var(--hair);height:2px;border-radius:0}
+.track i,.side .track i,.quiz .track i{background:var(--ink)}
+
+/* кнопки – контурные таблетки */
+.primary,.btn{background:var(--ink);color:var(--paper);font-weight:500;font-size:13px;letter-spacing:.04em;text-transform:uppercase;height:44px}
+.secondary,.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);font-weight:500;font-size:13px;letter-spacing:.04em;text-transform:uppercase;height:44px}
+.btn.sm{height:32px;font-size:11px}
+.btn.danger,.danger-text{color:var(--danger);border-color:#a23a2c66;background:transparent}
+.primary svg,.secondary svg{width:14px}
+
+/* карточки – прозрачные, с волосяной рамкой */
+.welcome-card,.course,.lesson-panel,.panel,.cm-box,.stat,.goals p,.episode-list>div,.adm-list,.qedit{background:#f6f5f1b3;border:1px solid var(--hair);border-radius:0;box-shadow:none}
+.welcome-card{padding:34px 36px;position:relative}
+.welcome-card::before{content:"✦";position:absolute;right:20px;top:16px;font-size:12px}
+.salute{color:var(--ink)}
+.salute strong{font-weight:500;color:var(--ink)}
+.resume-txt h2{font-size:30px;font-weight:400;font-style:italic;line-height:1.05;margin:10px 0 14px}
+
+/* обложки – размытая «фотография» на бумаге */
+.thumb,.poster,.cover,.course>.collage{background:#dcdbd5;border-radius:0!important}
+.thumb:after,.poster:after,.course>.collage:after{border-color:var(--hair);border-radius:0}
+.cover-inner,.tint-amber .cover-inner,.tint-silver .cover-inner,.tint-sand .cover-inner{color:var(--ink);font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;justify-content:flex-end;align-items:flex-start;text-align:left;padding:7% 8%;
+  background:
+    radial-gradient(ellipse 70% 95% at var(--x) var(--y),#121512f2,#1a1d19b3 35%,transparent 72%),
+    radial-gradient(ellipse 40% 55% at calc(100% - var(--x)) calc(100% - var(--y)),#7a6553a6,transparent 70%),
+    linear-gradient(180deg,#e9e8e2,#d6d5ce)}
+.cover-inner::before{content:"";position:absolute;inset:0;backdrop-filter:blur(3.5cqw);-webkit-backdrop-filter:blur(3.5cqw);z-index:-1}
+.cover-inner::after{content:"✦";position:absolute;top:7%;right:7%;font-style:normal;font-size:4cqw;color:var(--ink)}
+.cover-inner span{background:none;padding:0;max-width:80%;text-shadow:0 0 1.4em #eeede8,0 0 .5em #eeede8}
+.cover-inner{isolation:isolate}
+.collage{gap:1px;background:var(--hair)}
+.collage:before,.locked .poster:before{display:none}
+.time,.badge{background:var(--paper);color:var(--ink);border-radius:99px;border:1px solid var(--hair)}
+.thumb .track{height:2px}
+.poster>span{background:var(--paper);color:var(--ink);border:1px solid var(--ink);font-weight:400;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.lock{background:var(--paper);border-color:var(--ink);color:var(--ink)}
+.news-row .new-card:first-child .thumb:after{border-color:var(--ink)}
+.new-card b,.collection-item h3{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.1;letter-spacing:-.005em}
+.collection-item h3{font-size:24px;margin:14px 0 6px}
+.collection-item p{margin:0;color:var(--muted)}
+
+/* разделы главной */
+.fresh h2{font-size:34px;font-style:italic}
+.fresh h2 span{color:var(--ink);border:1px solid var(--ink);border-radius:99px;padding:4px 10px}
+.fresh h2 i{background:var(--ink);box-shadow:none;width:5px;height:5px}
+.library-bar>a,.finder{border-color:var(--ink);border-radius:99px;color:var(--ink);font-weight:400;font-size:12px;text-transform:uppercase;letter-spacing:.06em;height:46px}
+.library-bar .live{background:var(--ink);color:var(--paper)}
+.finder{background:transparent;text-transform:none;letter-spacing:0}
+.finder input{color:var(--ink);font-size:14px}
+.finder input::placeholder{color:#8d908a}
+.finder label{color:var(--ink);border-color:var(--ink);border-radius:99px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;font-size:10px}
+.matches{background:var(--paper2);border-color:var(--ink);border-radius:0;box-shadow:0 24px 48px #151a1622}
+.matches>div{color:var(--ink)}
+.hit{border-top-color:var(--hair)}
+.hit:hover{background:#151a160a}
+
+/* плейлист */
+.crumbs a{color:var(--muted)}
+.crumbs span{color:var(--muted)}
+.course-meta h1{font-size:clamp(34px,3.4vw,56px);font-style:italic;line-height:1}
+.course-meta p,.course-progress>div{color:var(--muted)}
+.course-progress b{color:var(--ink)}
+.goals h3,.episode-list h3{font-family:var(--serif);font-weight:400;font-size:30px;font-style:italic}
+.goals i{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.episode{background:transparent}
+.episode+.episode{border-top-color:var(--hair)}
+.episode.now,.episode:hover{background:#151a160a}
+.episode i,.queue i{background:transparent;border:1px solid var(--hair);color:var(--ink);font-weight:400}
+.episode.now>i,.queue .here i{background:var(--ink);color:var(--paper)}
+.episode.done>i,.queue .done i{background:transparent;color:var(--ok);border-color:var(--ok)}
+.episode b{font-family:var(--serif);font-weight:400;font-size:21px}
+.episode>span,.episode em{color:var(--muted)}
+.episode .free{color:var(--ok)}
+
+/* урок */
+.lesson-page>header{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:400}
+.player{background:#d3d2cb;border-radius:0}
+.player .msg{background:var(--paper);color:var(--ink);border-radius:99px;border:1px solid var(--hair)}
+.player .locked-screen{background:#eeede8cc;color:var(--ink)}
+.player .locked-screen p{color:var(--muted)}
+.wm span{color:rgba(255,255,255,.22);mix-blend-mode:difference}
+.lesson-arrows a,.lesson-arrows span,.lesson-title button{background:transparent;border:1px solid var(--ink);border-radius:99px;font-weight:400;text-transform:uppercase;letter-spacing:.05em;font-size:11px}
+.lesson-arrows span{border-color:var(--hair)}
+.lesson-title small{color:var(--ink)}
+.lesson-title h1{font-size:44px;line-height:1}
+.lesson-title button.on{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.lesson-panel h3{font-family:var(--serif);font-weight:400;font-style:italic;font-size:24px}
+.lesson-panel p{color:#2b2f2a;font-weight:300}
+.lesson-panel h4 svg{color:var(--ink)}
+.lesson-panel h4 span{color:var(--muted)}
+.chapters button:hover,.queue a:hover,.queue .here{background:#151a160a}
+.chapters .t{color:var(--ink);font-size:11px}
+.files a,.files div.f{border-color:var(--hair);border-radius:0}
+.files a:hover{background:#151a160a}
+.files b{background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:99px;font-weight:400}
+.files p,.files span{color:var(--muted)}
+.done-chip{background:transparent;border:1px solid var(--ok);color:var(--ok);font-weight:400;text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+
+/* тест */
+.quiz .q{font-family:var(--serif);font-weight:400;font-size:24px}
+.quiz .answer,.quiz input.num{background:transparent;border-color:var(--hair);border-radius:99px;color:var(--ink);padding:12px 18px}
+.quiz .answer[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.quiz .answer.good{background:transparent;border-color:var(--ok)}
+.quiz .answer.bad{background:transparent;border-color:var(--danger)}
+.quiz .answer b{color:var(--muted)}
+.quiz .score{color:var(--ink);font-family:var(--serif);font-style:italic;font-weight:400;font-size:72px;letter-spacing:0}
+
+/* вход */
+.auth{background:transparent}
+.auth>header button{border-color:var(--ink);background:transparent;color:var(--ink);font-weight:400;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.auth>header button svg{color:var(--ink)}
+.auth-card{background:#f4f3efd9;border:1px solid var(--hair);border-radius:0;box-shadow:none;backdrop-filter:blur(8px)}
+.auth h1{font-size:clamp(40px,4vw,56px);font-style:italic;letter-spacing:-.01em;line-height:1}
+.auth-intro{color:var(--muted)}
+.auth-field label{color:var(--ink)}
+.auth-field>div{background:transparent;border:1px solid var(--hair);border-radius:99px;color:var(--muted)}
+.auth-field>div:focus-within{border-color:var(--ink);box-shadow:none}
+.auth-field input{color:var(--ink)}
+.auth-field input::placeholder{color:#9a9c96}
+.auth-go{background:var(--ink);color:var(--paper);border-radius:99px;font-weight:400;font-size:13px;text-transform:uppercase;letter-spacing:.08em;height:52px}
+.auth-go:hover{box-shadow:none}
+.auth-tg{background:transparent;border:1px solid var(--ink);border-radius:99px;font-weight:400;font-size:12px;text-transform:uppercase;letter-spacing:.06em;height:48px}
+.auth-tg svg{color:var(--ink)}
+.auth-swap,.auth-note,.forgot button{color:var(--muted)}
+.auth-swap button{color:var(--ink);border-bottom-color:var(--ink)}
+.auth-swap button:hover{color:var(--ink)}
+.auth-error{color:var(--danger)}
+.or{color:var(--muted)}
+.or::before,.or::after{background:var(--hair)}
+
+/* профиль, админка, формы */
+.cm-row+.cm-row{border-top-color:var(--hair)}
+.status-ok{color:var(--ok)}
+.input,textarea.input,select.input{background:transparent;border:1px solid var(--hair);border-radius:14px;color:var(--ink)}
+.input:focus{border-color:var(--ink);box-shadow:none}
+.check input{accent-color:var(--ink)}
+.tag{background:transparent;border:1px solid var(--hair);color:var(--muted);border-radius:99px}
+.tag.free{background:transparent;border-color:var(--ok);color:var(--ok)}
+.tabs button{border-color:var(--ink);border-radius:99px;color:var(--ink);font-weight:400;text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+.tabs button.on{background:var(--ink);color:var(--paper)}
+.stat b{font-family:var(--serif);font-weight:400;font-style:italic;font-size:40px}
+.table th{color:var(--muted);border-bottom-color:var(--hair)}
+.table td{border-bottom-color:var(--hair2)}
+.adm-item{background:transparent}
+.adm-item+.adm-item{border-top-color:var(--hair)}
+.adm-item .sub{color:var(--muted)}
+.empty-state,.empty-collection{border-color:var(--hair);color:var(--muted)}
+.hint{color:var(--muted)}
+
+/* попап и тост */
+.modal-bg{background:#e9e8e3b3}
+.modal{background:var(--paper2);color:var(--ink);border:1px solid var(--ink);border-radius:0}
+.modal p{color:#3c403b}
+#toast{background:var(--ink);color:var(--paper);border-radius:99px;border:none;font-size:13px}
+
+/* телефон */
+@media(max-width:767px){
+  body::before{background:
+    linear-gradient(90deg,transparent calc(50% - .5px),var(--hair2) 50%,transparent calc(50% + .5px)),
+    radial-gradient(ellipse 80% 40% at 90% 0%,#d9d7d0,transparent 70%),var(--paper)}
+  .side{inset:auto 14px max(14px,env(safe-area-inset-bottom));width:auto;height:58px;padding:8px 10px;border-radius:99px;background:#f1f0ebd9;border:1px solid var(--ink)}
+  .side nav .chosen,.side nav a:hover{background:var(--ink);color:var(--paper);box-shadow:none}
+  .work{margin:0;padding:24px 16px 104px}
+  .welcome-card{background:#f6f5f1b3;padding:18px;border-radius:0}
+  .resume-txt h2{font-size:22px}
+  .fresh h2{font-size:26px}
+  .library-bar>a{background:transparent;border-radius:99px;height:40px;font-size:11px}
+  .library-bar>a.live{background:var(--ink)}
+  .course{background:#f6f5f1b3;border-radius:0}
+  .course-meta h1{font-size:34px;font-style:italic}
+  .episode.now{background:#151a160f;border-radius:0}
+  .collection-item h3{font-size:18px}
+  .lesson-title h1{font-size:30px}
+  .primary,.secondary{border-radius:99px}
+}
+.new-card small{height:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}
+@media(max-width:767px){.resume-btns>*{font-size:11px;letter-spacing:.03em;height:42px}.salute{padding-right:18px}}
