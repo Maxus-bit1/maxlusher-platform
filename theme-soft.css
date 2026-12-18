@@ -202,3 +202,14 @@ h1.page,.pf-main h1,.lesson-title h1,.course-meta h1{font-weight:600;letter-spac
 .work>*:nth-child(2){animation-delay:.04s}.work>*:nth-child(3){animation-delay:.08s}.work>*:nth-child(4){animation-delay:.12s}.work>*:nth-child(n+5){animation-delay:.16s}
 @keyframes lg-in{from{opacity:0;transform:translateY(10px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* телефон: нижняя плашка компактнее */
+@media(max-width:767px){
+  .side{padding:5px!important;border-radius:26px!important}
+  .side nav{gap:2px}
+  .side nav a,.side nav .side-mobile-user{min-height:0!important;height:48px;padding:4px 6px!important;gap:2px!important;font-size:11px!important;line-height:1.1}
+  .side nav a svg{width:20px!important;height:20px!important}
+  .side nav a .side-photo{width:22px!important;height:22px!important}
+}
+/* вкладки «Мои продукты / Уроки» – одинаковые пилюли, без белой рамки вокруг активной */
+.library-bar>a.live{background:var(--pill-bg)!important}
+.library-bar>a.live::before{inset:0!important}
