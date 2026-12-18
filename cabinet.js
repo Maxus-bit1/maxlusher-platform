@@ -50,7 +50,7 @@ export async function viewBilling({ $app, shell }) {
       <button class="secondary pm-add" type="button" data-addcard="${pid}">+ Добавить карту</button></div>`;
     const right = `<div class="bill-box"><small class="bill-box-h">${sub ? (off ? 'Автопродление выключено' : 'Следующее списание') : 'Доступ'}</small>
       ${sub && !off ? `<div class="nx-date">${day(x.active_until)}</div><div class="nx-meta">в ${time(x.active_until)} · <b>${rub(l.price || l.amount)}</b> · спишем с карты</div>`
-        : sub ? `<div class="nx-date">до ${day(x.active_until)}</div><div class="nx-meta">Автопродление выключено, доступ до ${day(x.active_until)}. Списаний больше не будет.</div>`
+        : sub ? `<div class="nx-date">до ${day(x.active_until)}</div><div class="nx-meta">Автопродление выключено, доступ до ${day(x.active_until)} – списаний больше не будет.</div>`
         : on ? `<div class="nx-date">${inf ? 'Навсегда' : 'до ' + day(x.active_until)}</div><div class="nx-meta">${inf ? 'доступ без срока' : 'разовая оплата – автосписаний нет'}</div>`
         : `<div class="nx-date">Доступ закончился</div><div class="nx-meta">${esc(untilLabel(x.active_until))}</div>`}
       ${on && !inf ? `<div class="nx-left"><span class="muted">Осталось</span>${timerHtml(x.active_until)}</div>` : ''}

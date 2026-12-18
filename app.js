@@ -604,7 +604,11 @@ function bindAvatar() {
     const { error } = await sb.from('profiles').update({ avatar_url: url }).eq('id', uid);
     b.disabled = false;
     if (error) return toast('Не получилось сохранить фото');
-    S.profile.avatar_url = url; toast('Фото обновлено'); route();
+    S.profile.avatar_url = url; toast('Фото обновлено');
+    // перерисовка не должна терять то, что ученик уже вписал, но не сохранил
+    const keep = [...document.querySelectorAll('main input[id]:not([type=file]), main textarea[id]')].map((i) => [i.id, i.value]);
+    await route();
+    for (const [id, v] of keep) { const el = document.getElementById(id); if (el && !el.readOnly) el.value = v; }
   });
 }
 // карточка «Твоя реферальная ссылка» – те же данные, что в #/partner
