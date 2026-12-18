@@ -24,12 +24,12 @@ if (window.self !== window.top) { try { window.top.location = window.self.locati
       applyMode();
       if (mq && mq.addEventListener) mq.addEventListener('change', applyMode);
     })();
-    window.THEMES = [['faza', 'Тёмная'], ['family', 'Family Office'], ['soft', 'Мягкая'], ['base', 'База'], ['air', 'Воздух'], ['mono', 'Моно'], ['paper', 'Бумага'], ['dash', 'Панель'], ['glass', 'Стекло']];
+    window.THEMES = [['dark', 'Тёмная'], ['family', 'Family Office'], ['soft', 'Мягкая'], ['base', 'База'], ['air', 'Воздух'], ['mono', 'Моно'], ['paper', 'Бумага'], ['dash', 'Панель'], ['glass', 'Стекло']];
     (function () {
-      // основная тема – «Мягкая» (с 18.12, поверх Family Office); Family Office – ?theme=family; старая тёмная – ?theme=faza; концепты можно открыть по адресу ?theme=paper | dash | glass
+      // основная тема – «Мягкая» (с 18.12, поверх Family Office); Family Office – ?theme=family; старая тёмная – ?theme=dark; концепты можно открыть по адресу ?theme=paper | dash | glass
       var t = new URLSearchParams(location.search).get('theme') || 'soft';
       document.documentElement.dataset.theme = t;
       var tv = (document.querySelector('link[href^="styles.css"]') || {}).getAttribute ? (document.querySelector('link[href^="styles.css"]').getAttribute('href').split('?')[1] || '') : '';
       window.THEME_V = tv ? '?' + tv : '';
-      if (t !== 'faza') document.getElementById('theme-css').href = 'theme-' + t + '.css' + window.THEME_V;
+      if (t !== 'dark') document.getElementById('theme-css').href = 'theme-' + t + '.css' + window.THEME_V;
     })();

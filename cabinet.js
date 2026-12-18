@@ -1,5 +1,5 @@
-// Кабинет ученика: «Управление подпиской» (#/billing) и «Партнёрка» (#/partner) – по образцу ФАЗЫ.
-import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn, httpsUrl } from './app.js?v=1797623479';
+// Кабинет ученика: «Управление подпиской» (#/billing) и «Партнёрка» (#/partner) –.
+import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn, httpsUrl } from './app.js?v=1797623593';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
 const day = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -8,7 +8,7 @@ const alive = (v) => forever(v) || new Date(v).getTime() > Date.now();
 const PAY = { applied: ['Оплачено', 'ok'], pending: ['Ждёт привязки почты', 'warn'], refunded: ['Возврат', 'warn'], underpaid: ['Оплачено меньше цены', 'warn'], ignored: ['Не прошла', 'muted'], unmatched: ['На проверке', 'warn'] };
 const chip = (t, k) => `<span class="chip ${k}">${esc(t)}</span>`;
 
-// ── Управление подпиской (как у ФАЗЫ): способ оплаты, следующее списание, история списаний ──
+// ── Управление подпиской: способ оплаты, следующее списание, история списаний ──
 const CARD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/></svg>';
 const time = (d) => new Date(d).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 const kassa = (p) => p === 'getcourse' ? 'GetCourse' : 'Prodamus';

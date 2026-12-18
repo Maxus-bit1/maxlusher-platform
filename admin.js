@@ -1,8 +1,8 @@
 // Админка: курсы, уроки (видео, материалы, таймкоды, тест), ученики и доступ.
-import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797623479';
-import { CONFIG } from './config.js?v=1797623479';
-import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797623479';
-import { partnerTab, openViewAs } from './admin-partner.js?v=1797623479';
+import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797623593';
+import { CONFIG } from './config.js?v=1797623593';
+import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797623593';
+import { partnerTab, openViewAs } from './admin-partner.js?v=1797623593';
 
 let tab = 'courses';
 // доступ «навсегда» приходит из базы как 'infinity'

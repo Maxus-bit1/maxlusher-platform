@@ -1,5 +1,5 @@
 // Админка: партнёрка (деньги и награды за приведённых) и «Глазами ученика».
-import { sb, S, esc, toast, applyViewAs } from './app.js?v=1797623479';
+import { sb, S, esc, toast, applyViewAs } from './app.js?v=1797623593';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
 const day = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -67,7 +67,7 @@ export async function partnerTab(box) {
           <td>${o.status === 'requested' ? `<div class="row"><button class="btn sm" data-paid="${o.id}">Выплачено</button><button class="btn ghost sm" data-rej="${o.id}">Отклонить</button></div>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">Заявок пока нет.</p>'}</div>
     <div class="cm-box"><h3>Партнёры</h3>
       ${(pt.data || []).length ? `<div style="overflow:auto"><table class="table"><thead><tr><th>Партнёр</th><th>Код</th><th>По ссылке</th><th>Оплатили</th><th>Заработал</th><th>На холде</th><th>К выводу</th><th>Выплачено</th></tr></thead><tbody>${pt.data.map((x) => `<tr><td><b>${esc(x.name || '')}</b><div class="muted" style="font-size:12px">${esc(x.email || '')}</div></td><td><code>${esc(x.ref_code || '')}</code></td><td>${x.invited}</td><td><b>${x.paid_count}</b></td><td>${rub(x.balance.earned)}</td><td>${rub(x.balance.hold)}</td><td><b style="color:var(--ok)">${rub(x.balance.available)}</b></td><td>${rub(x.balance.paid)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Пока никто никого не привёл.</p>'}</div>
-    <div class="cm-box"><h3>Награды за друзей (как у ФАЗЫ)</h3><p class="muted" style="margin-top:0">Ступени: за 1, 3, 30 оплативших друзей – что угодно. Файл или ссылка откроются сами, «ручные» (созвон, разбор) выполняешь ты – смотри таблицу партнёров.</p>
+    <div class="cm-box"><h3>Награды за друзей</h3><p class="muted" style="margin-top:0">Ступени: за 1, 3, 30 оплативших друзей – что угодно. Файл или ссылка откроются сами, «ручные» (созвон, разбор) выполняешь ты – смотри таблицу партнёров.</p>
       <div id="rwl">${(rw.data || []).map((r) => `<div class="rw-row"><span class="ref-num">${r.threshold}</span><div style="flex:1"><b>${esc(r.title)}</b>${r.active ? '' : ' <span class="tag">скрыта</span>'}<div class="muted" style="font-size:13px">${r.file_path ? '📎 файл' + (r.file_label ? ' · ' + esc(r.file_label) : '') : links.get(r.id) ? '🔗 ссылка' : r.manual ? '🤝 вручную' : ''}${r.description ? ' · ' + esc(r.description.slice(0, 80)) : ''}</div></div><button class="btn ghost sm" data-rw="${r.id}">Изменить</button></div>`).join('') || '<p class="muted">Наград пока нет.</p>'}</div>
       <button class="btn sm" data-rw="">+ Награда</button></div>`;
   const syncMode = () => { const m = box.querySelector('#rmode').value; box.querySelectorAll('[data-m]').forEach((el) => el.style.display = el.dataset.m === m ? '' : 'none'); };

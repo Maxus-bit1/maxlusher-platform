@@ -1,5 +1,5 @@
 import { createClient } from './vendor/supabase-js-2.49.4.js'; // своя копия: без зависимости от чужого CDN
-import { CONFIG } from './config.js?v=1797623479';
+import { CONFIG } from './config.js?v=1797623593';
 
 export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 const $app = document.getElementById('app');
@@ -181,7 +181,7 @@ const isDone = (lid) => !!S.progress.get(lid)?.completed;
 const canOpen = (l) => isAdmin() || l.is_free || hasCourse(l.course_id);
 const courseProgress = (cid) => { const ls = lessonsOf(cid); const d = ls.filter((l) => isDone(l.id)).length; return { done: d, total: ls.length, pct: ls.length ? Math.round(d / ls.length * 100) : 0 }; };
 
-// ── каркас (как в ФАЗЕ: плавающая боковая панель, на телефоне – нижняя) ──
+// ── каркас (плавающая боковая панель, на телефоне – нижняя) ──
 const initials = () => (S.profile?.name || '?').trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 export const httpsUrl = (u) => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ? String(u) : '';
 // круглое фото: загруженное (только https) или инициалы
@@ -213,7 +213,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-act="announce"]')) { if (CONFIG.supportTelegram) window.open(CONFIG.supportTelegram, '_blank', 'noopener'); else toast('Анонсов пока нет. Здесь будут ссылки на ближайшие эфиры в Telegram.'); }
 });
 
-// обложка-градиент с названием (как сгенерированные обложки ФАЗЫ)
+// обложка-градиент с названием
 const TINTS = ['', 'tint-silver', 'tint-amber', 'tint-sand'];
 const cover = (title, k = 0, tint = 0) => `<div class="cover v${k % 4} ${TINTS[tint % 4]}"><div class="cover-inner"><span>${esc(title)}</span></div></div>`;
 const courseIdx = (cid) => Math.max(0, S.courses.findIndex((c) => c.id === cid));
@@ -624,7 +624,7 @@ function viewSaved() {
   $app.innerHTML = shell('#/saved', `<div class="eyebrow">Закладки</div><h1 class="page">Сохранённые</h1><p class="salute">Уроки, к которым хочешь вернуться.</p>
     ${ls.length ? `<div class="collection">${ls.map(newCard).join('')}</div>` : '<div class="empty-collection">Пока нет сохранённых уроков. Нажми на закладку в уроке, чтобы сохранить.</div>'}`);
 }
-// ── профиль (как у ФАЗЫ) ────────────────────────────────
+// ── профиль ────────────────────────────────
 const AVA_MAX = 2 * 1024 * 1024, AVA_TYPES = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 const dmy = (v) => new Date(v).toLocaleDateString('ru-RU');
 const rubs = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
@@ -675,7 +675,7 @@ async function viewProfile(sub) {
     <button class="pf-card pf-logout" data-act="logout" type="button">Выйти из аккаунта</button>`);
   bindAvatar();
 }
-// раздел «Твоя реферальная ссылка» в профиле (по образцу ФАЗЫ): счётчик, ссылка, первый уровень наград
+// раздел «Твоя реферальная ссылка» в профиле: счётчик, ссылка, первый уровень наград
 const LINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 async function loadRefSection() {
   const box = document.getElementById('pf-ref'); if (!box) return;
@@ -965,7 +965,7 @@ async function route() {
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const params = new URLSearchParams(qs || ''); const parts = path.split('/').filter(Boolean);
   // страница вступления открыта всем, в том числе без входа
-  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797623479'); return m.viewJoin($app, parts[1], params); }
+  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797623593'); return m.viewJoin($app, parts[1], params); }
   document.title = CONFIG.name;
   if (!S.session) return viewAuth();
   if (!S.loaded) return;
@@ -978,10 +978,10 @@ async function route() {
     if (parts[0] === 'saved') return viewSaved();
     if (parts[0] === 'chats') return viewChats();
     if (parts[0] === 'profile') return await viewProfile(parts[1]);
-    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797623479'); return m.viewBilling({ $app, shell }); }
-    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797623479'); return m.viewPartner({ $app, shell }); }
+    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797623593'); return m.viewBilling({ $app, shell }); }
+    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797623593'); return m.viewPartner({ $app, shell }); }
     if (parts[0] === 'pay') return await viewPay(params, parts[1]);
-    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797623479'); return m.viewAdmin({ $app, shell, parts, params }); }
+    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797623593'); return m.viewAdmin({ $app, shell, parts, params }); }
     notFound();
   } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>`); }
 }

@@ -1,4 +1,4 @@
-/* Визуал по образцу «ФАЗЫ» (07_БАЗА_ЗНАНИЙ/референсы-платформ/ФАЗА.html) – временно, Макс поменяет позже.
+/* Визуал (07_БАЗА_ЗНАНИЙ/референсы-платформ/А.html) – временно, Макс поменяет позже.
    Цвета, размеры и компоненты перенесены из её стилей; шрифты – Geologica и JetBrains Mono (Google Fonts). */
 :root{color-scheme:dark;font-family:Geologica,Arial,sans-serif;font-weight:400;color:#fff;background:#000;
   --muted:#a1a1a6;--green:#294cae;--red:#ec5748;--blue:#3ba7e8;--panel:#0c0c0e;--dim:#87878b;--line:#ffffff18;--text:#fff;--danger:#ff978b;--accent:#294cae;--green-text:#8ea6ea;--ok:#91a4d7;--display:Geologica,Arial,sans-serif}
@@ -108,7 +108,7 @@ small{font-size:12px;color:var(--dim);line-height:1.45;font-weight:300}
 .or::before,.or::after{content:"";flex:1;height:1px;background:#2a2a2d}
 @media(max-width:599px){.auth{padding:0 16px 42px}.auth>header{height:71px}.auth main{margin-top:4px}.auth-card{padding:24px 20px;border-radius:22px}.auth h1{font-size:29px}.auth-go{font-size:16px}}
 
-/* ── обложки (как в ФАЗЕ – градиент с названием) ── */
+/* ── обложки (градиент с названием) ── */
 .thumb{position:relative;isolation:isolate;border-radius:12px;aspect-ratio:16/9;background:#0e0e10;overflow:hidden;flex:none}
 .thumb:after,.poster:after,.course>.collage:after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff24;pointer-events:none}
 .thumb .track{position:absolute;bottom:0;left:0;right:0;height:3px;background:none;border-radius:0;z-index:2}
@@ -404,7 +404,7 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.45}
 .afile .input{flex:1;height:36px}
 .afile small{color:#929296;white-space:nowrap;font-size:12px}
 
-/* ── страница вступления #/join (по образцу fazabrehov.com/join) ── */
+/* ── страница вступления #/join ── */
 .join main.j-grid{max-width:1152px;display:grid;grid-template-columns:minmax(0,560px) minmax(0,460px);gap:28px;justify-content:center;align-items:start}
 .join .j-support{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;height:35px;border-radius:40px;padding:0 13px;border:1px solid #2c5664;background:#00abe31f}
 .join .j-support svg{width:16px;color:#2aabee}
@@ -485,7 +485,7 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.45}
 /* маскот LUSHER – вместо зелёного квадрата у названия (во всех темах) */
 .side-brand i,.auth>header .side-brand i{background:#000 url(img/mascot.gif) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;box-shadow:0 0 0 1px #ffffff14!important}
 
-/* ── профиль как у ФАЗЫ (18.12.2026) ── */
+/* ── профиль (18.12.2026) ── */
 .side-photo{overflow:hidden}.side-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .pf-card{display:block;width:100%;background:#161618;border:1px solid #ffffff12;border-radius:22px;padding:24px;margin-bottom:16px;color:#fff;text-align:left}
 .pf-h{font-size:17px;font-weight:650;margin:0 0 12px}
@@ -543,7 +543,7 @@ button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#294cae;color:#fff;fo
 @media(max-width:600px){.pf-card{padding:18px;border-radius:18px}.pf-top{grid-template-columns:1fr;justify-items:start;gap:14px}.pf-ava .side-photo{width:84px;height:84px;font-size:28px}
   .pf-ref-link{flex-direction:column}.pf-ref-link .primary{width:100%}.pf-rewards{grid-template-columns:repeat(2,minmax(0,1fr))}.pf-two{grid-template-columns:1fr}.pf-lock{margin-left:0}}
 
-/* ── управление подпиской как у ФАЗЫ ── */
+/* ── управление подпиской ── */
 .bill-prod{background:#161618;border:1px solid #ffffff12;border-radius:22px;padding:22px;margin-bottom:16px;max-width:980px}
 .bill-prod .bill-head h3{font-size:20px}
 .bill-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}

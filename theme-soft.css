@@ -208,7 +208,7 @@ button:active,.primary:active,.secondary:active,.library-bar>a:active,.side nav 
 .bill-box .nx-act,.bill-box .pm-add{margin-top:auto!important;align-self:flex-start}
 .bill-prod>h3,.bill-prod h3{font-size:var(--ty2)!important;font-weight:600!important;letter-spacing:-.02em}
 
-/* ── страница покупки #/join – раскладка по образцу ФАЗЫ (18.12.2026) ──
+/* ── страница покупки #/join – раскладка (18.12.2026) ──
    шапка и обе карточки в одной сетке 1152px, карточки одного вида, плитки-флаги, цена с периодом в строку */
 .auth.join{padding:0 24px 56px;display:block}
 .auth.join>header{max-width:1152px;margin:0 auto;height:auto;padding:22px 0 20px;display:flex;align-items:center;justify-content:space-between}

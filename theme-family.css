@@ -655,7 +655,7 @@ h1.page+:not(p):not(.salute){margin-top:18px}
 @media(max-width:600px){.pf-refbanner{flex-wrap:wrap}.pf-rb-go{width:100%;justify-content:center}}
 @media(max-width:767px){.side nav .nav-ref{display:none}}
 
-/* ══ профиль: раздел «Твоя реферальная ссылка» (по образцу ФАЗЫ) ══ */
+/* ══ профиль: раздел «Твоя реферальная ссылка» ══ */
 .rx-head{display:flex;align-items:center;gap:14px;margin:0 0 18px}
 .rx-head .pf-h{margin:0}
 .rx-ico{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:var(--hover);color:var(--ink)}
