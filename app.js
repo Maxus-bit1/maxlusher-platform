@@ -12,6 +12,7 @@ export const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; retu
 export function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2400); }
 const fmtDate = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 
+const MODE_BTN = '<button type="button" class="mode-tg" data-act="mode" aria-label="Светлая или тёмная тема"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="m-s">Как в системе</span><span class="m-l">Светлая</span><span class="m-d">Тёмная</span></button>';
 const I = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
@@ -194,6 +195,7 @@ function shell(active, inner) {
       <a class="side-brand" href="#/"><i></i>${esc(CONFIG.name)}</a>
       <nav>${nav.map(([h, i, t]) => `<a href="${h}" class="${active === h ? 'chosen' : ''}">${I[i]}<span>${t}</span></a>`).join('')}
         <a href="#/profile" class="side-mobile-user ${active === '#/profile' ? 'chosen' : ''}">${photo()}</a></nav>
+      ${MODE_BTN}
       <button class="announce" data-act="announce">${I.tg}<span>Эфиры / Анонсы</span></button>
       <div class="side-bottom">
         <div class="side-meter"><div><span>Усвоено материала</span><b>${pct}%</b></div><span class="track"><i style="width:${pct}%"></i></span></div>
@@ -206,6 +208,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-act="stopview"]')) return stopViewAs();
   if (e.target.closest('[data-act="reload"]')) return location.reload();
   if (e.target.closest('[data-act="logout"]')) { await sb.auth.signOut(); location.hash = '#/'; }
+  if (e.target.closest('[data-act="mode"]')) return window.nextMode && window.nextMode();
   if (e.target.closest('[data-act="announce"]')) { if (CONFIG.supportTelegram) window.open(CONFIG.supportTelegram, '_blank', 'noopener'); else toast('Анонсов пока нет. Здесь будут ссылки на ближайшие эфиры в Telegram.'); }
 });
 
@@ -292,6 +295,7 @@ function viewHome() {
   const started = S.progress.size > 0;
   const fresh = [...S.lessons].filter((l) => l.published).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 10);
   $app.innerHTML = shell('#/', `
+    <div class="home-top">${MODE_BTN}</div>
     <section class="welcome-card">
       <p class="salute">С возвращением, <strong>${esc(name)}</strong> · ${started ? 'Продолжай с того места, где остановился' : 'Начни с первого урока'}</p>
       ${next ? `<a class="resume" href="#/lesson/${next.id}">
@@ -301,7 +305,6 @@ function viewHome() {
         <div class="resume-btns"><a class="primary" href="#/lesson/${next.id}">${I.playFill}${started ? 'Продолжить' : 'Начать обучение'}</a><a class="secondary" href="#/course/${nc.id}">Открыть плейлист</a></div>`
       : '<p class="salute">Все уроки пройдены 🔥 Новые появятся здесь.</p>'}
     </section>
-    ${!isAdmin() && S.grants.length ? `<section class="acc-strip">${S.grants.map((g) => { const p = S.products.find((x) => x.id === g.product_id); return p ? `<a href="#/billing" class="acc-chip"><small>${esc(p.title)}</small><span>${/infinity/i.test(String(g.active_until)) ? 'доступ навсегда' : 'осталось ' + timerHtml(g.active_until)}</span></a>` : ''; }).join('')}</section>` : ''}
     ${fresh.length ? `<section class="fresh"><h2>Новые уроки <span><i></i>СВЕЖЕЕ</span></h2><div class="news-row">${fresh.map(newCard).join('')}</div></section>` : ''}
     ${libraryBar('playlists')}
     ${playlists()}`);
@@ -568,6 +571,8 @@ const PROFILE_SUBS = { edit: () => viewProfileEdit(), email: () => viewProfileEm
 const avaFile = '<input type="file" id="pf-file" accept="image/png,image/jpeg,image/webp" hidden>';
 const avaBtn = () => `<button class="pf-ava" id="pf-ava" type="button" aria-label="Загрузить фото">${photo()}<span class="pf-ava-edit">Фото</span></button>`;
 
+// таймеры доступа (клуб и др.): показываются в профиле
+const accStrip = () => !isAdmin() && S.grants.length ? `<section class="acc-strip">${S.grants.map((g) => { const p = S.products.find((x) => x.id === g.product_id); return p ? `<a href="#/billing" class="acc-chip"><small>${esc(p.title)}</small><span>${/infinity/i.test(String(g.active_until)) ? 'доступ навсегда' : 'осталось ' + timerHtml(g.active_until)}</span></a>` : ''; }).join('')}</section>` : '';
 async function viewProfile(sub) {
   if (sub) return Object.hasOwn(PROFILE_SUBS, sub) ? await PROFILE_SUBS[sub]() : (location.hash = '#/profile');
   const p = S.profile || {}, ig = igNick(p.instagram);
@@ -579,6 +584,7 @@ async function viewProfile(sub) {
       <div class="pf-ig">${ig ? `<small>Instagram</small><a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a><span>Скоро здесь появится рост подписчиков.</span>`
         : '<p>Укажи свой Instagram <a href="#/profile/edit">в профиле</a> – здесь появится рост подписчиков.</p>'}</div>
     </section>
+    ${accStrip()}
     <div class="pf-cols">
       <section class="pf-card pf-ref" id="pf-ref"><h3 class="pf-h">Твоя реферальная ссылка</h3><div class="muted">Загрузка…</div></section>
       <nav class="pf-card pf-menu">${PROFILE_MENU().map(([h, t]) => `<a href="${h}"><span>${esc(t)}</span><i>›</i></a>`).join('')}</nav>

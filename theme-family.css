@@ -22,13 +22,13 @@
   --text:var(--ink);--muted:var(--dim);--panel:var(--card);--green:var(--accent);--green-text:var(--accent);--ok:var(--up);
   --red:var(--down);--blue:var(--accent);--danger:var(--down);--display:var(--font);
   font-family:var(--font);font-weight:400;color:var(--ink);background:var(--bg)}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;
+:root[data-mode="dark"]{color-scheme:dark;
   --bg:#0e0e0e;--card:#151515;--line:#262626;--line2:#333333;--ink:#ededed;--dim:#9a9a9a;--hover:#1e1e1e;
   --side:#111111;--side-on:#1e1e1e;--menu:#1a1a1a;--chip-bg:#ffffff0f;
   --accent-soft:color-mix(in srgb,#294cae 22%,transparent);--accent-ink:#8ea6ea;--accent-text:#8ea6ea;
   --up:#7fd18b;--down:#ff8a7a;--amber:#f5b25c;
   --up-soft:color-mix(in srgb,#7fd18b 12%,transparent);--down-soft:color-mix(in srgb,#ff8a7a 12%,transparent);--amber-soft:color-mix(in srgb,#f5b25c 12%,transparent);
-  --glow:none;--glow-s:none;--veil:#000a;--shadow:#000c}}
+  --glow:none;--glow-s:none;--veil:#000a;--shadow:#000c}
 @media (max-width:640px){:root{--fs-h1:23px;--fs-h2:19px;--fs-h3:16px;--fs-cap:13px}}
 
 body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--font);letter-spacing:0}
@@ -558,11 +558,22 @@ h1.page+:not(p):not(.salute){margin-top:18px}
   .table td:nth-child(2){white-space:normal;min-width:150px}
 }
 /* светлая: текст мелких зелёных/жёлтых чипов темнее, чтобы читался на мягкой подложке (точка остаётся цветной) */
-@media (prefers-color-scheme:light){
-  .chip.ok,.pill.on,.tag.free,.ref-btn.ok,.done-chip{color:#17803d}
-  .chip.warn,.tag.warn{color:#8f5600}
-}
+:root:not([data-mode="dark"]) :is(.chip.ok,.pill.on,.tag.free,.ref-btn.ok,.done-chip){color:#17803d}
+:root:not([data-mode="dark"]) :is(.chip.warn,.tag.warn){color:#8f5600}
 
 /* логотип: старый маскот LUSHER вместо квадрата-искры Family Office (просьба Макса 18.12) */
 .side-brand i,.auth>header .side-brand i{background:#000 url(img/mascot.gif) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;box-shadow:0 0 0 1px #00000014!important}
-@media (prefers-color-scheme:dark){.side-brand i,.auth>header .side-brand i{box-shadow:0 0 0 1px #ffffff14!important}}
+:root[data-mode="dark"] :is(.side-brand i,.auth>header .side-brand i){box-shadow:0 0 0 1px #ffffff14!important}
+
+/* переключатель «Светлая / Тёмная» (как «Как в системе» в Family Office) */
+.mode-tg{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 13px;border-radius:10px;background:var(--hover,#f0f0f2);border:1px solid var(--line);color:var(--dim);font:400 13.5px/1 var(--font);cursor:pointer;white-space:nowrap}
+.mode-tg:hover{color:var(--ink)}
+.mode-tg svg{width:16px;height:16px;flex:none}
+.mode-tg .m-l,.mode-tg .m-d{display:none}
+:root[data-pref="light"] .mode-tg .m-s,:root[data-pref="dark"] .mode-tg .m-s{display:none}
+:root[data-pref="light"] .mode-tg .m-l{display:inline}
+:root[data-pref="dark"] .mode-tg .m-d{display:inline}
+.side .mode-tg{margin:0 0 6px;align-self:flex-start}
+.home-top{display:flex;justify-content:flex-end;margin:0 0 12px}
+@media(min-width:1001px){.home-top{display:none}}
+@media(max-width:1000px){.side .mode-tg{display:none}}

@@ -571,3 +571,5 @@ button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#294cae;color:#fff;fo
 .tx-row.two{grid-template-columns:1fr 1.4fr auto}
 .tag.warn{background:#2c2312;color:#ffb547}
 @media(max-width:767px){.tx-row.two{grid-template-columns:1fr}}
+/* переключатель светлой/тёмной – только в теме Family Office */
+.mode-tg,.home-top{display:none}
