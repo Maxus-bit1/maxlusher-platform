@@ -184,3 +184,26 @@ h1.page,.pf-main h1,.lesson-title h1,.course-meta h1{font-weight:600;letter-spac
 .library-bar>a.live::before{inset:0!important}
 /* без подпрыгивания при нажатии/наведении */
 button:active,.primary:active,.secondary:active,.library-bar>a:active,.side nav a:active{transform:none!important}
+
+/* ══ ЕДИНАЯ ТИПОГРАФИКА: 3 уровня на всех страницах ══
+   Большие (H1) 32 · Заголовки (H2) 22 · Подзаголовки (H3) 16 · на телефоне 26 / 19 / 15 */
+:root{--ty1:32px;--ty2:22px;--ty3:16px}
+@media(max-width:767px){:root{--ty1:26px;--ty2:19px;--ty3:15px}}
+/* большие – название страницы */
+.work h1,.work h1.page,.pf-main h1,.course-meta h1{font-size:var(--ty1)!important;font-weight:600!important;letter-spacing:-.025em;line-height:1.15}
+/* заголовки – разделы и карточки-блоки */
+.fresh h2,.now-sec h2,.resume-txt h2,.cm-box>h3,.cm-box h3,.pf-h,.pf-card .pf-h,.goals h3,.episode-list>h3,.episode-list h3,
+.lesson-panel>h3,.lesson-panel>h4,.lesson-panel h3,.lesson-panel h4,.bill-prod .bill-head h3,.work section>h3,.chats-soon .pf-h{
+  font-size:var(--ty2)!important;font-weight:600!important;letter-spacing:-.02em;line-height:1.25}
+/* подзаголовки – названия внутри блоков и карточек */
+.collection-item h3,.sub-h,.ref-tier-head b,.rx-tier-h b,.new-card b,.rx-body b,.ref-body b,
+.chats-t b,.acc-body b{font-size:var(--ty3)!important;font-weight:600!important;letter-spacing:-.01em;line-height:1.3}
+/* управление подпиской: подписи 13 · значения 16 · текст 14 */
+.bill-prod .bill-head small,.bill-box-h{font-size:13px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:var(--dim)!important}
+.bill-box .nx-date,.bill-box .pm-t b{font-size:var(--ty3)!important;font-weight:600!important;letter-spacing:-.01em;line-height:1.3}
+.bill-box p,.bill-box .pm-note,.bill-box .pm-t small,.bill-box .nx-meta,.bill-box .nx-left,.bill-box .nx-left span,.bill-box .muted{font-size:14px!important;line-height:1.45}
+.bill-box .nx-left .timer{font-size:14px!important}
+.bill-box{display:flex;flex-direction:column;gap:10px}
+.bill-box>*{margin-top:0!important;margin-bottom:0!important}
+.bill-box .nx-act,.bill-box .pm-add{margin-top:auto!important;align-self:flex-start}
+.bill-prod>h3,.bill-prod h3{font-size:var(--ty2)!important;font-weight:600!important;letter-spacing:-.02em}

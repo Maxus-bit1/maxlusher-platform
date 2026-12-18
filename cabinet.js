@@ -106,7 +106,7 @@ export async function viewPartner({ $app, shell }) {
           : r.manual ? `<span class="ref-btn ${open ? 'ok' : ''}">${open ? 'Свяжемся с тобой' : 'За ' + n + ' ' + plural(n, 'друга', 'друзей', 'друзей')}</span>`
           : `<button class="ref-btn" data-link="${r.id}" ${open ? '' : 'disabled'}>Открыть</button>`}</div></div>`).join('')}</div></div>`; };
   $app.innerHTML = shell('#/partner', `<div class="eyebrow"><a href="#/profile">Профиль</a></div><h1 class="page">Реферальная программа</h1><p class="salute">Приводи друзей – получай деньги с каждой их оплаты и подарки за приведённых</p>
-    <div class="ref-layout"><div class="ref-col"><div class="cm-box ref-top"><div class="ref-link-h"><span>🔗</span><b>Твоя реферальная ссылка</b></div>
+    <div class="ref-layout"><div class="ref-col"><div class="cm-box ref-top"><h3>Твоя реферальная ссылка</h3>
       <div class="ref-stats"><div><b class="ref-big">${d.invited || 0}</b><span>${plural(d.invited || 0, 'человек', 'человека', 'человек')} по ссылке</span></div><div><b class="ref-big">${paid}</b><span>${plural(paid, 'оплатил', 'оплатили', 'оплатили')}</span></div></div>
       <div class="row" style="flex-wrap:wrap"><input class="input" readonly value="${esc(link)}" style="flex:1;min-width:220px"><button class="primary" id="refcopy">Скопировать</button></div>
       ${S.viewAs ? '<p class="hint">Режим просмотра: показана ссылка администратора.</p>' : ''}</div>
