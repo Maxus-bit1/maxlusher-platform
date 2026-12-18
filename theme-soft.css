@@ -378,3 +378,10 @@ button:active,.primary:active,.secondary:active,.library-bar>a:active,.side nav 
   .side .side-brand i{width:46px!important;height:46px!important;flex:none}
   .side .announce{margin:16px 0 10px}
 }
+/* урок: кнопка «назад к курсу» */
+.lesson-page>header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.lesson-page .lp-back{display:inline-flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:999px;background:var(--card);color:var(--ink);text-decoration:none;box-shadow:0 1px 2px #0000000a;max-width:100%;transition:background .15s,transform .15s}
+.lesson-page .lp-back:hover{background:var(--tile);transform:translateX(-2px)}
+.lesson-page .lp-back svg{width:36px;height:36px;padding:9px;border-radius:50%;background:var(--tile);flex:none}
+.lesson-page .lp-back span{display:grid;line-height:1.2;font-weight:600;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lesson-page .lp-back small{font-weight:400;font-size:12px;color:var(--dim)}
