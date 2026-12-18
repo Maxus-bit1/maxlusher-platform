@@ -577,3 +577,12 @@ h1.page+:not(p):not(.salute){margin-top:18px}
 .home-top{display:flex;justify-content:flex-end;margin:0 0 12px}
 @media(min-width:1001px){.home-top{display:none}}
 @media(max-width:1000px){.side .mode-tg{display:none}}
+/* заголовки блоков урока – как «Описание» */
+.lesson-panel h4{font-size:var(--fs-h3);font-weight:600;letter-spacing:-.02em;margin:0 0 14px}
+.lesson-panel h4 svg{width:19px;height:19px}
+/* обратная связь по уроку */
+.fb-stars button{border-color:var(--line);color:var(--line2);background:var(--card)}
+.fb-stars button:hover{border-color:var(--line2)}
+.fb-stars button.on{color:#e0a400;background:color-mix(in srgb,#f2c94c 16%,transparent);border-color:color-mix(in srgb,#e0a400 45%,transparent)}
+.fb-done{color:var(--up,#17803d)}
+.fb-count{font-family:var(--mono)}

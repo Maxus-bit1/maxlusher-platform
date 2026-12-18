@@ -578,3 +578,18 @@ button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#294cae;color:#fff;fo
 .files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .files-grid a,.files-grid div.f{margin:0!important}
 .files-main p:last-child{margin-bottom:0}
+/* заголовки блоков урока (материалы, таймкоды, плейлист) – как «Описание» */
+.lesson-panel h4{font-size:16px;margin:0 0 14px}
+.lesson-panel h4 svg{width:19px;height:19px;flex:none}
+.files-main h4+p{margin-top:-6px}
+/* обратная связь по уроку */
+.feedback .fb-hint{font-size:13px;color:var(--dim,#929296);margin:-6px 0 12px}
+.fb-stars{display:flex;align-items:center;gap:4px;margin:0 0 12px}
+.fb-stars button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line,#ffffff16);background:transparent;color:#5c5c60;font-size:20px;line-height:1;cursor:pointer;transition:color .12s,background .12s}
+.fb-stars button.on{color:#f2c94c;background:#f2c94c14;border-color:#f2c94c55}
+.fb-lbl{margin-left:8px;font-size:13px;color:var(--dim,#929296)}
+.fb-text{min-height:96px;resize:vertical;width:100%}
+.fb-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.fb-count{margin-left:auto;font-size:12px;color:var(--dim,#929296);font-variant-numeric:tabular-nums}
+.fb-done{margin:0 0 14px;color:var(--green-text,#8ea6ea)}
+.fb-adm-stars{color:#f2c94c;letter-spacing:1px}.fb-adm-stars i{font-style:normal;opacity:.25}

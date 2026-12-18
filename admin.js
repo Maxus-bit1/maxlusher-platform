@@ -9,7 +9,7 @@ let tab = 'courses';
 const live = (v) => /infinity/i.test(String(v)) || new Date(v).getTime() > Date.now();
 
 export async function viewAdmin({ $app, shell }) {
-  const tabs = [['courses', 'Курсы и уроки'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['texts', 'Тексты и жалобы'], ['settings', 'Подключения']];
+  const tabs = [['courses', 'Курсы и уроки'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['texts', 'Тексты и жалобы'], ['feedback', 'Отзывы'], ['settings', 'Подключения']];
   $app.innerHTML = shell('#/admin', `<div class="eyebrow">Управление</div><div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap"><h1 class="page">Админка</h1><button class="secondary" id="viewas" style="height:40px;margin-bottom:18px">👁 Глазами ученика</button></div>
     <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div><div id="adm"></div>`);
   $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; viewAdmin({ $app, shell }); });
@@ -19,6 +19,7 @@ export async function viewAdmin({ $app, shell }) {
   if (tab === 'courses') return coursesTab(box, () => viewAdmin({ $app, shell }));
   if (tab === 'settings') return settingsTab(box);
   if (tab === 'texts') return textsTab(box);
+  if (tab === 'feedback') return feedbackTab(box);
   if (tab === 'pay') return payTab(box);
   if (tab === 'products') return productsTab(box);
   return studentsTab(box);
@@ -640,6 +641,44 @@ async function textsTab(box) {
       if (error) return toast('Не получилось: ' + error.message);
       const x = reports.find((y) => y.id === id); if (x) x.status = status; render();
     }));
+  };
+  render();
+}
+
+// ── обратная связь по урокам (lesson_feedback, 015) ──
+async function feedbackTab(box) {
+  box.innerHTML = '<div class="muted">Загрузка…</div>';
+  const r = await sb.from('lesson_feedback').select('*').order('created_at', { ascending: false }).limit(300);
+  if (r.error) { box.innerHTML = `<div class="empty-state">${esc(r.error.message)}</div>`; return; }
+  const rows = r.data || [];
+  const ids = [...new Set(rows.map((x) => x.user_id))];
+  const { data: people } = ids.length ? await sb.from('profiles').select('id,name,email,telegram_username').in('id', ids) : { data: [] };
+  const whoIs = (id) => { const p = (people || []).find((x) => x.id === id); return p ? (p.name || '') + (p.email ? ' · ' + p.email : p.telegram_username ? ' · @' + p.telegram_username : '') : String(id).slice(0, 8); };
+  const lessonOf = (id) => { const l = S.lessons.find((x) => x.id === id); const c = l && S.courses.find((x) => x.id === l.course_id); return l ? (c ? c.title + ' · ' : '') + l.title : 'Урок удалён'; };
+  const stars = (n) => n ? '<span class="fb-adm-stars">' + '★'.repeat(n) + '<i>' + '★'.repeat(5 - n) + '</i></span>' : '<span class="muted">без оценки</span>';
+  let onlyNew = true, lessonF = '';
+  const render = () => {
+    const list = rows.filter((x) => (!onlyNew || x.status === 'new') && (!lessonF || x.lesson_id === lessonF));
+    const rated = rows.filter((x) => x.rating && (!lessonF || x.lesson_id === lessonF));
+    const avg = rated.length ? (rated.reduce((a, x) => a + x.rating, 0) / rated.length).toFixed(1) : '–';
+    const lessonIds = [...new Set(rows.map((x) => x.lesson_id))];
+    box.innerHTML = `<div class="panel"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><h3>Отзывы учеников по урокам</h3>
+        <div class="row" style="gap:12px;flex-wrap:wrap"><select class="input" id="fb-lesson" style="height:36px;max-width:320px"><option value="">Все уроки</option>${lessonIds.map((id) => `<option value="${esc(id)}" ${lessonF === id ? 'selected' : ''}>${esc(lessonOf(id))}</option>`).join('')}</select>
+        <label class="row" style="gap:6px;font-size:13px"><input type="checkbox" id="fb-new" ${onlyNew ? 'checked' : ''}> только новые</label></div></div>
+      <p class="muted" style="font-size:13px;margin:8px 0 0">Всего: ${rows.filter((x) => !lessonF || x.lesson_id === lessonF).length} · новых: ${rows.filter((x) => x.status === 'new' && (!lessonF || x.lesson_id === lessonF)).length} · средняя оценка: ${avg}</p>
+      ${list.length ? `<div class="adm-list" style="margin-top:14px">${list.map((x) => `<div class="adm-item"><div style="min-width:0"><b>${esc(lessonOf(x.lesson_id))}</b> <span class="tag ${x.status === 'done' ? 'free' : 'warn'}">${x.status === 'done' ? 'рассмотрено' : 'новый'}</span>
+        <div class="sub">${stars(x.rating)} · ${new Date(x.created_at).toLocaleString('ru-RU')} · ${esc(whoIs(x.user_id))}</div>
+        ${x.text ? `<p style="margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.text)}</p>` : ''}</div>
+        <button class="btn ghost sm" type="button" data-fs="${esc(x.id)}|${x.status === 'done' ? 'new' : 'done'}">${x.status === 'done' ? 'Вернуть в новые' : 'Рассмотрено'}</button></div>`).join('')}</div>`
+        : `<p class="muted" style="margin:14px 0 0">${onlyNew ? 'Новых отзывов нет.' : 'Отзывов пока нет.'}</p>`}</div>`;
+    box.querySelector('#fb-new').onchange = (e) => { onlyNew = e.target.checked; render(); };
+    box.querySelector('#fb-lesson').onchange = (e) => { lessonF = e.target.value; render(); };
+    box.querySelectorAll('[data-fs]').forEach((b) => b.onclick = async () => {
+      const [id, status] = b.dataset.fs.split('|');
+      b.disabled = true; const { error } = await sb.from('lesson_feedback').update({ status }).eq('id', id); b.disabled = false;
+      if (error) return toast('Не получилось: ' + error.message);
+      const x = rows.find((y) => y.id === id); if (x) x.status = status; render();
+    });
   };
   render();
 }

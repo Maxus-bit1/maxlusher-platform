@@ -414,6 +414,7 @@ async function viewLesson(id, params) {
         : `<div class="f"><b>FILE</b><strong>${esc(m.title)}</strong><span>скоро</span></div>`).join('')}</div></div>
       <div class="lesson-panel desc"><h3>Описание</h3><p>${esc(l.description || 'Описание урока появится позже.')}</p></div>
       ${content?.body ? `<div class="lesson-panel"><h3>Конспект</h3><p>${esc(content.body)}</p></div>` : ''}
+      ${content ? feedbackHtml() : ''}
     </div>
     <div class="lesson-right">
       ${(l.chapters || []).length ? `<div class="lesson-panel"><h4>${I.clock}Таймкоды<span>${l.chapters.length}</span></h4><div class="chapters">${l.chapters.map((ch) => `<button data-t="${ch.t}"><span class="t">${fmtT(ch.t)}</span><span>${esc(ch.title)}</span></button>`).join('')}</div></div>` : ''}
@@ -423,6 +424,7 @@ async function viewLesson(id, params) {
   startWatermark();
   document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { document.getElementById('player').innerHTML = playerHtml(l, content, +b.dataset.t, true); startWatermark(); document.getElementById('player').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   document.getElementById('bm').onclick = () => toggleBookmark(id);
+  if (content) bindFeedback(id);
   // файлы урока: ссылка на скачивание живёт минуту и выдаётся только тем, кому открыт урок
   document.querySelectorAll('[data-dl]').forEach((a) => a.onclick = async (e) => {
     e.preventDefault();
@@ -441,6 +443,42 @@ async function viewLesson(id, params) {
 }
 
 const fileExt = (n = '') => (n.match(/\.([a-z0-9]{1,5})$/i)?.[1] || 'file').toUpperCase();
+
+// ── обратная связь по уроку (таблица lesson_feedback, 015) ──
+const FB_LABELS = ['Не понравился', 'Так себе', 'Нормально', 'Хорошо', 'Отлично'];
+function feedbackHtml() {
+  return `<div class="lesson-panel feedback" id="fb"><h3>Обратная связь по уроку</h3>
+    <p class="fb-hint">Оцени урок и напиши, что было полезно, что непонятно или чего не хватило. Ответ видит только команда.</p>
+    <div class="fb-stars" role="radiogroup" aria-label="Оценка урока">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-fbr="${n}" role="radio" aria-checked="false" title="${FB_LABELS[n - 1]}">★</button>`).join('')}<span class="fb-lbl"></span></div>
+    <textarea class="input fb-text" id="fb-text" maxlength="2000" placeholder="Твой отзыв или вопрос по уроку"></textarea>
+    <div class="fb-row"><button class="primary" type="button" id="fb-send">Отправить</button><span class="fb-count">0 / 2000</span></div></div>`;
+}
+function bindFeedback(lessonId) {
+  const box = document.getElementById('fb'); if (!box) return;
+  let rating = 0;
+  const paint = (n) => {
+    box.querySelectorAll('[data-fbr]').forEach((b) => { const on = +b.dataset.fbr <= n; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(+b.dataset.fbr === rating)); });
+    box.querySelector('.fb-lbl').textContent = n ? FB_LABELS[n - 1] : '';
+  };
+  box.querySelectorAll('[data-fbr]').forEach((b) => {
+    b.onclick = () => { rating = rating === +b.dataset.fbr ? 0 : +b.dataset.fbr; paint(rating); };
+    b.onmouseenter = () => paint(+b.dataset.fbr); b.onmouseleave = () => paint(rating);
+  });
+  const ta = box.querySelector('#fb-text'), cnt = box.querySelector('.fb-count');
+  ta.oninput = () => { cnt.textContent = ta.value.length + ' / 2000'; };
+  box.querySelector('#fb-send').onclick = async (e) => {
+    if (S.viewAs) return toast('Режим просмотра – отзыв не отправляется');
+    const text = ta.value.trim();
+    if (!rating && text.length < 2) return toast('Поставь оценку или напиши пару слов');
+    e.target.disabled = true;
+    const { error } = await sb.from('lesson_feedback').insert({ lesson_id: lessonId, rating: rating || null, text: text.slice(0, 2000) });
+    e.target.disabled = false;
+    if (error) return toast(/row-level security/i.test(error.message) ? 'Не получилось отправить: возможно, слишком много отзывов подряд – попробуй через час' : 'Не отправилось: ' + error.message);
+    box.innerHTML = `<h3>Обратная связь по уроку</h3><p class="fb-done">✓ Спасибо! Отзыв получен – команда его прочитает.</p><button class="secondary" type="button" id="fb-more">Написать ещё</button>`;
+    box.querySelector('#fb-more').onclick = () => { box.outerHTML = feedbackHtml(); bindFeedback(lessonId); };
+  };
+}
+
 const fileSize = (b) => !b ? '' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' МБ' : Math.max(1, Math.round(b / 1024)) + ' КБ';
 function videoSrc(kind, ref, t, auto) {
   if (!ref) return null;
