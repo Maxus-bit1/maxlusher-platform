@@ -1,5 +1,5 @@
 import { createClient } from './vendor/supabase-js-2.49.4.js'; // своя копия: без зависимости от чужого CDN
-import { CONFIG } from './config.js?v=1797623817';
+import { CONFIG } from './config.js?v=1797623889';
 
 export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 const $app = document.getElementById('app');
@@ -965,7 +965,7 @@ async function route() {
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const params = new URLSearchParams(qs || ''); const parts = path.split('/').filter(Boolean);
   // страница вступления открыта всем, в том числе без входа
-  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797623817'); return m.viewJoin($app, parts[1], params); }
+  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797623889'); return m.viewJoin($app, parts[1], params); }
   document.title = CONFIG.name;
   if (!S.session) return viewAuth();
   if (!S.loaded) return;
@@ -978,10 +978,10 @@ async function route() {
     if (parts[0] === 'saved') return viewSaved();
     if (parts[0] === 'chats') return viewChats();
     if (parts[0] === 'profile') return await viewProfile(parts[1]);
-    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797623817'); return m.viewBilling({ $app, shell }); }
-    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797623817'); return m.viewPartner({ $app, shell }); }
+    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797623889'); return m.viewBilling({ $app, shell }); }
+    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797623889'); return m.viewPartner({ $app, shell }); }
     if (parts[0] === 'pay') return await viewPay(params, parts[1]);
-    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797623817'); return m.viewAdmin({ $app, shell, parts, params }); }
+    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797623889'); return m.viewAdmin({ $app, shell, parts, params }); }
     notFound();
   } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>`); }
 }

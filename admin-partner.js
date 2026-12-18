@@ -1,5 +1,5 @@
 // Админка: партнёрка (деньги и награды за приведённых) и «Глазами ученика».
-import { sb, S, esc, toast, applyViewAs } from './app.js?v=1797623817';
+import { sb, S, esc, toast, applyViewAs } from './app.js?v=1797623889';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
 const day = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });

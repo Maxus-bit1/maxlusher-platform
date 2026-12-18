@@ -372,3 +372,9 @@ button:active,.primary:active,.secondary:active,.library-bar>a:active,.side nav 
 .join .j-banner{position:relative}
 .pb-form .row:has(>[data-clear]){flex-wrap:nowrap}.pb-form .row:has(>[data-clear])>.input{flex:1;min-width:0}
 .join .j-banner.ph{aspect-ratio:auto;height:64px;border-radius:20px}
+/* боковая панель: логотип крупнее, «Эфиры / Анонсы» ниже */
+@media(min-width:1001px){
+  .side .side-brand{font-size:21px;gap:12px;height:auto;padding:4px 0}
+  .side .side-brand i{width:46px!important;height:46px!important;flex:none}
+  .side .announce{margin:16px 0 10px}
+}
