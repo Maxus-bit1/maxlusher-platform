@@ -407,16 +407,16 @@ async function viewLesson(id, params) {
         <button id="bm" class="${bm ? 'on' : ''}">${bm ? I.markOn : I.mark}<span>${bm ? 'Сохранено' : 'Сохранить'}</span></button></div>
       ${content ? `<div class="lesson-actions">${isDone(id) ? '<span class="done-chip">✓ Урок пройден</span>' : '<button class="secondary" id="done">Отметить пройденным</button>'}${quiz.length ? `<button class="primary" id="qstart">Пройти тест · ${quiz.length} ${plural(quiz.length, 'вопрос', 'вопроса', 'вопросов')}</button>` : ''}</div>` : ''}
       <div id="quiz"></div>
+      <div class="lesson-panel files files-main"><h4>${I.file}Материалы урока<span>${mats.length}</span></h4><p>${mats.length ? 'Файлы, шаблоны и ссылки к этому уроку.' : 'К этому уроку пока нет файлов.'}</p><div class="files-grid">${mats.map((m, i) => m.path
+        ? `<a href="#" data-dl="${i}"><b>${esc(fileExt(m.name))}</b><strong>${esc(m.title)}</strong><span>${fileSize(m.size)} · Скачать</span></a>`
+        : m.url
+        ? `<a href="${esc(m.url)}" target="_blank" rel="noopener"><b>LINK</b><strong>${esc(m.title)}</strong><span>Открыть</span></a>`
+        : `<div class="f"><b>FILE</b><strong>${esc(m.title)}</strong><span>скоро</span></div>`).join('')}</div></div>
       <div class="lesson-panel desc"><h3>Описание</h3><p>${esc(l.description || 'Описание урока появится позже.')}</p></div>
       ${content?.body ? `<div class="lesson-panel"><h3>Конспект</h3><p>${esc(content.body)}</p></div>` : ''}
     </div>
     <div class="lesson-right">
       ${(l.chapters || []).length ? `<div class="lesson-panel"><h4>${I.clock}Таймкоды<span>${l.chapters.length}</span></h4><div class="chapters">${l.chapters.map((ch) => `<button data-t="${ch.t}"><span class="t">${fmtT(ch.t)}</span><span>${esc(ch.title)}</span></button>`).join('')}</div></div>` : ''}
-      ${mats.length ? `<div class="lesson-panel files"><h4>${I.file}Материалы урока<span>${mats.length}</span></h4><p>Файлы, шаблоны и ссылки к этому уроку.</p>${mats.map((m, i) => m.path
-        ? `<a href="#" data-dl="${i}"><b>${esc(fileExt(m.name))}</b><strong>${esc(m.title)}</strong><span>${fileSize(m.size)} · Скачать</span></a>`
-        : m.url
-        ? `<a href="${esc(m.url)}" target="_blank" rel="noopener"><b>LINK</b><strong>${esc(m.title)}</strong><span>Открыть</span></a>`
-        : `<div class="f"><b>FILE</b><strong>${esc(m.title)}</strong><span>скоро</span></div>`).join('')}</div>` : ''}
       <div class="lesson-panel queue"><h4>${I.play}Уроки плейлиста<span>${ls.length}</span></h4>${ls.map((x, i) => `<a href="#/lesson/${x.id}" class="${x.id === id ? 'here' : ''} ${isDone(x.id) ? 'done' : ''}"><i>${isDone(x.id) ? '✓' : i + 1}</i><span><strong>${esc(x.title)}</strong><small>${x.id === id ? 'сейчас' : mins(x.duration_min)}</small></span></a>`).join('')}</div>
     </div></div>`);
 

@@ -573,3 +573,8 @@ button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#294cae;color:#fff;fo
 @media(max-width:767px){.tx-row.two{grid-template-columns:1fr}}
 /* переключатель светлой/тёмной – только в теме Family Office */
 .mode-tg,.home-top{display:none}
+/* материалы урока – в основной колонке перед описанием */
+.files-main h4 span{margin-left:auto}
+.files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.files-grid a,.files-grid div.f{margin:0!important}
+.files-main p:last-child{margin-bottom:0}
