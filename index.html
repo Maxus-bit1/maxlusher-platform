@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@200..900&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=1797598539">
+  <link rel="stylesheet" href="styles.css?v=1797600587">
   <!-- cabinet.js/admin.js/join.js импортируют './app.js': без карты app.js?v=… и app.js – два разных модуля (двойной запуск, разный S).
        Карта собирается из версии styles.css: опубликовать.sh переписывает ?v у styles.css и у src app.js одним и тем же $V,
        поэтому карта и главный скрипт всегда совпадают. Вручную держать ?v у styles.css и app.js одинаковым. -->
@@ -29,7 +29,7 @@
   <!-- концепты оформления: тема хранится в браузере, переключатель – кнопка справа сверху -->
   <link rel="stylesheet" id="theme-css">
   <script>
-    window.THEMES = [['faza', 'Тёмная'], ['paper', 'Бумага'], ['dash', 'Панель'], ['glass', 'Стекло']];
+    window.THEMES = [['faza', 'Тёмная'], ['base', 'База'], ['air', 'Воздух'], ['mono', 'Моно'], ['paper', 'Бумага'], ['dash', 'Панель'], ['glass', 'Стекло']];
     (function () {
       // основная тема – тёмная (как ФАЗА); концепты можно открыть по адресу ?theme=paper | dash | glass
       var t = new URLSearchParams(location.search).get('theme') || 'faza';
@@ -58,6 +58,6 @@
       label();
     })();
   </script>
-  <script type="module" src="app.js?v=1797598539"></script>
+  <script type="module" src="app.js?v=1797600587"></script>
 </body>
 </html>

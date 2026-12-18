@@ -1,0 +1,331 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap');
+/* Концепт В «Моно»: чёрно-графитовый монохромный дашборд. Никаких цветных акцентов –
+   только чёрный, графит и серые. Цвет есть только у индикаторов: зелёный #3ecf6a (рост, активно, пройдено)
+   и красный #ef5a4c (минус, ошибки, истекает, отмена). Шрифт Inter 400/500, без жирного. */
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif;font-weight:400;color:#ededee;background:#0b0b0c;
+  --bg:#0b0b0c;--panel:#141415;--card:#141415;--card2:#18181a;--field:#1c1c1f;--hover:#202023;--chosen:#232326;
+  --bd:#ffffff10;--bd2:#ffffff1a;--line:#ffffff10;
+  --text:#ededee;--muted:#8b8b90;--dim:#8b8b90;--soft:#c4c4c8;
+  --up:#3ecf6a;--down:#ef5a4c;
+  --green:#ededee;--accent:#ededee;--green-text:#ededee;--blue:#c4c4c8;
+  --ok:#3ecf6a;--red:#ef5a4c;--danger:#ef5a4c;
+  --display:Inter,system-ui,Arial,sans-serif}
+body{background:var(--bg);font-family:Inter,system-ui,Arial,sans-serif;letter-spacing:-.005em}
+input,textarea,button,select{font-family:inherit}
+::selection{background:#ffffff33}
+button:focus-visible,a:focus-visible{outline:2px solid #ffffffaa}
+small{color:var(--muted);font-weight:400}
+.muted{color:var(--muted)}
+
+/* ── типографика: только 400/500 ── */
+h1,h2,h3,h4,b,strong,th,summary,.primary,.secondary,.btn,.side-brand,.side nav .chosen,.side-user,.side-user>span:last-child b,.side-photo,
+.announce,.auth-go,.auth-tg,.auth>header button,.join .j-support,.badge,.time,.cm-box h3,.cm-head h1,.collection-item h3,.course-kicker,.cover-inner,
+.done-chip,.episode b,.episode i,.files strong,.finder,.finder label,.hit b,.j-opt b,.j-price,.lesson-page>header,.lesson-title button,.lesson-arrows a,.lesson-arrows span,
+.new-card b,.nx-cancel,.nx-date,.pf-faq summary,.pf-h,.pf-logout,.pf-main h1,.pf-more,.pf-ref-big,.pf-rw b,.pf-rw-chip.go,.pill,.poster>span,
+.queue a strong,.queue i,.quiz .q,.quiz .score,.ref-card.open button.ref-btn,.ref-num,.resume-txt h2,.salute strong,.stat b,.tabs button,.tag,.timer,
+.library-bar>a,.side nav a,.modal h2,.j-hint b,.pf-money b,.ref-big,.bal b,.bill-cell b,.fresh h2,.fresh h2 span,.wm span,.course-meta h1,.lesson-title h1,
+.auth h1,h1.page,.chip,.status-ok,.pf-lock,.pm-t b,.adm-item b{font-weight:500!important}
+.salute,.resume-txt>small,.auth-intro,.collection-item p,.course-meta p,.lesson-panel p,.player .locked-screen p,.finder input,.hint,.lesson-panel h4 span,small{font-weight:400!important}
+h1,h2,h3,.course-meta h1,.lesson-title h1,.auth h1,h1.page,.cm-head h1,.pf-main h1,.modal h2{font-family:Inter,system-ui,sans-serif;text-transform:none!important;font-style:normal;letter-spacing:-.022em}
+.eyebrow,.lesson-title small,.chapters .t,.bill-box-h,.pm-mask,.pb-form h4{font-family:Inter,system-ui,sans-serif!important}
+.eyebrow{font-size:12px;line-height:18px;color:var(--muted);letter-spacing:.01em;text-transform:none;gap:8px}
+.eyebrow:after{display:none}
+.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:#5a5a5f;flex:none}
+h1.page{font-size:clamp(24px,2.1vw,30px);margin:8px 0 6px}
+
+/* ── боковое меню, как в дашборде-референсе ── */
+.side{background:var(--panel);border:1px solid var(--bd);border-radius:18px;padding:18px 12px;top:14px;left:14px;bottom:14px;width:250px}
+.work{margin-left:264px;padding:26px 48px 60px}
+@media(min-width:1650px){.work{padding-left:290px}}
+.side-brand{font-size:17px;letter-spacing:-.01em;margin:0 0 18px 8px;gap:10px}
+.side-brand i{border-radius:7px}
+.side nav{gap:2px}
+.side nav::before{content:"Платформа";display:block;font-size:12px;color:var(--muted);margin:0 0 6px 10px}
+.side nav a{min-height:40px;font-size:14px;color:#b4b4b8;border-radius:10px;padding:0 12px;gap:11px}
+.side nav a svg{width:18px;height:18px;stroke-width:1.6;color:#9a9aa0}
+.side nav .chosen,.side nav a:hover{background:var(--chosen);color:#fff}
+.side nav .chosen svg{color:#fff}
+.announce{background:var(--card2);border:1px solid var(--bd);color:var(--soft);border-radius:12px;min-height:42px;font-size:13.5px;margin:14px 0 16px}
+.announce svg{color:#9a9aa0;width:17px}
+.side-meter,.side-user{background:var(--card2);border:1px solid var(--bd);border-radius:12px}
+.side-meter>div{font-size:12.5px;color:var(--soft)}
+.side-meter .track{height:6px;background:#2a2a2d}
+.side .track i{background:#ededee}
+.side-user{font-size:14px;padding:10px}
+.side-user:hover{background:var(--hover)}
+.side-photo{background:linear-gradient(150deg,#4a4a4f,#1e1e21);color:#fff}
+.side .side-photo{width:38px;height:38px;font-size:14px}
+
+/* ── полоски прогресса – белые/серые ── */
+.track{background:#ffffff14;height:6px;border-radius:99px}
+.track i{background:#ededee}
+.thumb .track{background:#0006}
+.thumb .track i{background:#ededee}
+
+/* ── кнопки: главная – белая пилюля, второстепенная – графит ── */
+.primary,.btn{background:#f4f4f5;color:#0b0b0c;border-radius:99px;font-size:14px;height:42px}
+.primary svg,.btn svg{color:#0b0b0c}
+.secondary,.btn.ghost{background:var(--field);color:#ededee;border:1px solid var(--bd2);border-radius:99px;font-size:14px;height:42px}
+.btn.sm{height:34px;font-size:13px}
+.btn.danger{background:transparent;color:var(--down);border:1px solid #ef5a4c40}
+.danger-text{color:var(--down)}
+.linkbtn{color:var(--muted)}
+
+/* ── карточки ── */
+.welcome-card,.course,.lesson-panel,.panel,.cm-box,.stat,.pf-card,.bill-prod,.auth-card,.j-card,.modal{background:var(--panel);border:1px solid var(--bd);border-radius:18px;box-shadow:none}
+.goals p,.episode-list>div,.adm-list,.qedit{border:1px solid var(--bd);border-radius:14px}
+.goals p{background:var(--panel)}
+.welcome-card{padding:24px 26px}
+.salute{color:var(--muted);font-size:13px}
+.salute strong{color:#fff}
+.resume-txt h2{font-size:19px;letter-spacing:-.015em}
+
+/* обложки – монохром */
+.thumb,.poster,.cover{background:#111113}
+.thumb:after,.poster:after,.course>.collage:after{border-color:#ffffff14}
+.cover-inner,.tint-amber .cover-inner,.tint-silver .cover-inner,.tint-sand .cover-inner{letter-spacing:-.025em;color:#f4f4f5;
+  background:radial-gradient(ellipse 70% 80% at var(--x) var(--y),#4a4a4f,transparent 80%),radial-gradient(ellipse at 85% 95%,#2a2a2e,transparent 45%),linear-gradient(176deg,#1a1a1c,#0a0a0b)}
+.cover-logo{background:linear-gradient(155deg,#ffffff26,#ffffff05);border-color:#ffffff1f}
+.collage{gap:2px;background:var(--bg)}
+.time,.badge{background:#0b0b0ccc;border:1px solid #ffffff1a;border-radius:6px;color:#ededee}
+.poster>span{background:#0b0b0cd9;border-color:#ffffff1f}
+.lock{background:#141415;border-color:#ffffff2a}
+
+/* ── главная ── */
+.fresh h2{font-size:17px;letter-spacing:-.01em}
+.fresh h2 span{color:var(--muted);font-size:12px;letter-spacing:0}
+.fresh h2 i{background:var(--up);box-shadow:0 0 0 3px #3ecf6a26}
+.news-row .new-card:first-child .thumb:after{border-color:#ffffff40}
+.new-card b{font-size:14px;letter-spacing:-.005em}
+.new-card small,.collection-item p{color:var(--muted)}
+.collection-item h3{font-size:15px}
+.library-bar>a,.finder{background:var(--panel);border-color:var(--bd);color:var(--soft);border-radius:12px;height:46px;font-size:14px}
+.library-bar .live,.library-bar>a.live{background:#f4f4f5;color:#0b0b0c;border-color:#f4f4f5}
+.finder{background:var(--field)}
+.finder:focus-within{border-color:#ffffff40}
+.finder label{color:var(--muted);border-color:#ffffff1a;background:#ffffff08;border-radius:6px}
+.matches{background:var(--card2);border-color:var(--bd2);border-radius:14px}
+.matches>div{color:var(--muted)}
+.hit:hover{background:var(--hover)}
+
+/* ── курс ── */
+.crumbs a{color:var(--muted)}
+.crumbs span{color:#5c5c61}
+.course-kicker{color:var(--muted);letter-spacing:.04em}
+.course-meta h1{font-size:clamp(24px,2.2vw,32px)}
+.course-meta p{color:var(--muted);font-size:15px}
+.course-progress>div{color:var(--muted)}
+.goals i{background:#ffffff10;color:#ededee}
+.episode{background:var(--panel)}
+.episode+.episode{border-top-color:#ffffff0b}
+.episode.now,.episode:hover{background:var(--card2)}
+.episode i,.queue i{background:#ffffff0a;border-color:#ffffff12;color:var(--soft)}
+.episode.now>i,.queue .here i{background:#f4f4f5;color:#0b0b0c;border-color:#f4f4f5}
+.episode.done>i,.queue .done i{background:#3ecf6a17;color:var(--up);border-color:#3ecf6a40}
+.episode em{color:var(--soft)}
+.episode .free{color:var(--up)}
+.episode>span{color:var(--muted)}
+
+/* ── урок ── */
+.lesson-page>header{color:var(--muted)}
+.player{background:#0e0e10;border-radius:14px}
+.player .msg{background:#0b0b0ccc;border:1px solid #ffffff14}
+.lesson-arrows a,.lesson-arrows span,.lesson-title button{background:var(--panel);border-color:var(--bd);border-radius:99px;font-size:13px}
+.lesson-title small{color:var(--muted);text-transform:none;letter-spacing:0;font-size:12.5px}
+.lesson-title h1{font-size:26px}
+.lesson-title button.on{color:#fff;border-color:#ffffff40;background:var(--chosen)}
+.lesson-panel h3{font-size:15px}
+.lesson-panel p{color:#d4d4d8;font-size:14.5px}
+.lesson-panel h4 svg{color:var(--muted)}
+.chapters button:hover{background:var(--hover)}
+.chapters .t{color:var(--muted);font-variant-numeric:tabular-nums}
+.files a,.files div.f{border-color:var(--bd)}
+.files a:hover{background:var(--hover)}
+.files b,.afile b{background:#ffffff10;color:var(--soft)}
+.queue a:hover,.queue .here{background:var(--chosen)}
+.done-chip{background:#3ecf6a12;border:1px solid #3ecf6a3a;color:var(--up);border-radius:99px;height:42px}
+
+/* тест */
+.quiz .answer,.quiz input.num{background:var(--field);border-color:var(--bd2);border-radius:12px}
+.quiz .answer[aria-pressed=true]{background:#ffffff12;border-color:#ffffff66}
+.quiz .answer.good{background:#3ecf6a12;border-color:#3ecf6a80}
+.quiz .answer.bad{background:#ef5a4c12;border-color:#ef5a4c80}
+.quiz .answer b{color:var(--muted)}
+.quiz .score{color:#fff;font-size:46px;letter-spacing:-.03em}
+.quiz .track i{background:#ededee}
+
+/* ── вход и регистрация ── */
+.auth{background:radial-gradient(ellipse 54% 480px at 50% 6%,#1a1a1c,transparent)}
+.auth>header button,.join .j-support{border:1px solid var(--bd2);background:var(--panel);border-radius:99px;color:var(--soft)}
+.auth>header button svg,.join .j-support svg,.auth-tg svg,.j-tg svg{color:#c4c4c8}
+.auth-card{background:var(--panel);border-radius:22px}
+.auth h1{font-size:clamp(28px,2.6vw,36px);letter-spacing:-.03em}
+.auth-intro{color:var(--muted);font-size:15px}
+.auth-field label,.j-label,.lbl,.field label{color:var(--muted);font-size:13px}
+.auth-field>div{background:var(--field);border-color:var(--bd2);border-radius:12px;height:50px;color:#77777d}
+.auth-field>div:focus-within{border-color:#ffffff55;box-shadow:0 0 0 3px #ffffff0d}
+.auth-go{background:#f4f4f5;color:#0b0b0c;border-radius:99px;height:52px;font-size:15px}
+.auth-go svg{color:#0b0b0c}
+.auth-go:hover{box-shadow:0 6px 30px #ffffff1a}
+.auth-tg{background:var(--field);border:1px solid var(--bd2);border-radius:99px;height:50px;font-size:14.5px}
+.auth-swap{color:var(--muted)}
+.auth-swap button{border-bottom-color:#5a5a5f}
+.auth-swap button:hover{color:#fff}
+.auth-note{color:#6f6f74}
+.auth-error{color:var(--down)}
+.or{color:#5c5c61}.or::before,.or::after{background:#ffffff10}
+
+/* страница продукта #/join */
+.j-opt{background:var(--field);border-color:var(--bd2);border-radius:14px}
+.j-opt small{color:var(--muted)}
+.j-opt.on{border-color:#ffffff80;background:#ffffff0a}.j-opt.on i{border:5px solid #f4f4f5}
+.j-note,.j-me{background:#ffffff08;border:1px solid var(--bd2)}
+.j-check input,.check input{accent-color:#e6e6e6}
+.j-card{box-shadow:none}
+.j-price{letter-spacing:-.035em}
+.j-per,.j-hint,.j-legal{color:var(--muted)}
+.j-feat li span{background:#ffffff10;color:#ededee}
+.j-badges span{background:var(--card2);border-color:var(--bd)}
+.j-img{border-color:var(--bd)}
+.j-done-ic{background:#3ecf6a17;color:var(--up)}
+.pb-form h4{color:var(--muted);text-transform:none;letter-spacing:0}
+.pb-prev{border-color:var(--bd);background:var(--bg)}
+
+/* ── формы, админка ── */
+.input,textarea.input,select.input{background:var(--field);border-color:var(--bd2);border-radius:12px;color:#ededee}
+.input:focus{border-color:#ffffff55;box-shadow:0 0 0 3px #ffffff0d}
+.hint{color:#77777c}
+.tabs button{border-color:var(--bd);border-radius:99px;height:38px;font-size:13.5px;color:var(--muted)}
+.tabs button.on{background:var(--chosen);color:#fff;border-color:#ffffff1f}
+.stat{padding:18px 20px}
+.stat b{font-size:30px;letter-spacing:-.025em}
+.stat span{color:var(--muted);font-size:12.5px}
+.table th{color:var(--muted);font-weight:400}
+.tag{background:#ffffff0d;color:var(--soft);border-radius:99px}
+.tag.free{background:#3ecf6a14;color:var(--up)}
+.tag.warn{background:#ef5a4c14;color:var(--down)}
+.adm-item,.qedit{background:var(--panel)}
+.adm-item .sub{color:var(--muted)}
+.empty-state{border-color:#ffffff1a;color:var(--muted)}
+.viewas{background:var(--card2);border:1px solid var(--bd2);color:var(--soft)}
+[style*="#2aabee"]{color:#c4c4c8!important}
+
+/* ── попап и тост ── */
+.modal-bg{background:#000b}
+.modal{background:var(--panel)}
+.modal p{color:var(--soft)}
+#toast{background:var(--field);border-color:var(--bd2);border-radius:99px;font-size:13.5px}
+
+/* ── индикаторы: зелёный – хорошо, красный – плохо ── */
+.status-ok{color:var(--up)}
+.timer.soon{color:var(--down)}
+.timer.forever{color:var(--up)}
+.chip{background:#ffffff0d;color:var(--soft);font-size:12px}
+.chip.ok{background:transparent;color:var(--up);padding-left:2px}
+.chip.ok::before{content:"● ";font-size:9px;vertical-align:1px}
+.chip.warn{background:transparent;color:var(--down);padding-left:2px}
+.chip.warn::before{content:"● ";font-size:9px;vertical-align:1px}
+.bal .green{color:var(--up)}
+.pill{font-size:13px;border-radius:99px}
+.pill.on{background:#3ecf6a12;color:var(--up);border:1px solid #3ecf6a33}
+.pill.off{background:#ffffff0a;color:var(--soft);border:1px solid #ffffff14}
+.pill-date{color:var(--muted)}
+.nx-cancel{color:var(--down)}
+.pf-lock{background:#ffffff0a;color:var(--muted)}
+.pf-lock.open{color:var(--up);background:#3ecf6a12}
+.ref-btn.ok{background:#3ecf6a12;color:var(--up)}
+
+/* ── профиль, подписка, партнёрка ── */
+.cm-box h3,.pf-h{font-size:16px}
+.cm-head h1{font-size:26px}
+.cm-row+.cm-row{border-top-color:#ffffff0e}
+.pf-main h1{font-size:clamp(24px,2.3vw,32px);letter-spacing:-.025em}
+.pf-chip{background:#ffffff0a;border-color:#ffffff12;color:var(--soft)}
+.pf-ig{background:#ffffff05;border-color:#ffffff1a;color:var(--muted)}
+.pf-ref-big{color:#fff;letter-spacing:-.025em}
+.pf-more:hover{color:#fff;text-decoration:underline}
+.pf-money{color:var(--muted)}
+.pf-rw{background:#ffffff05;border-color:#ffffff0e}
+.pf-rw.open{border-color:#ffffff30}
+.pf-rw img,.pf-rw-ph{filter:grayscale(1) brightness(.7)}
+.pf-rw.open img,.pf-rw.open .pf-rw-ph{filter:grayscale(1)}
+.pf-rw-chip{background:#ffffff0d;color:var(--muted)}
+.pf-rw-chip.go{background:#f4f4f5;color:#0b0b0c}
+.pf-menu a:hover{background:#ffffff08}
+.pf-menu a i,.pf-menu-off small{color:var(--muted)}
+.pf-menu-off{color:var(--muted)}
+.pf-logout{color:var(--down)}
+.pf-logout:hover{background:var(--card2)}
+.pf-back{color:var(--muted)}
+.pf-text{color:#d4d4d8}
+.pf-faq p{color:var(--muted)}
+.bill-prod .bill-head h3{font-size:18px}
+.bill-box,.bill-cell,.bal div,.menu-box a,.ref-card{background:#ffffff05;border:1px solid #ffffff0e;border-radius:14px}
+.menu-box a:hover{background:#ffffff0a}
+.bill-box-h{color:var(--muted);text-transform:none;letter-spacing:0;font-size:12.5px}
+.pm-ico{background:var(--field);border-color:var(--bd2);color:var(--soft)}
+.pm-t small,.pm-note,.nx-meta{color:var(--muted)}
+.pm-mask{color:var(--soft);font-variant-numeric:tabular-nums}
+.nx-date{letter-spacing:-.025em}
+.acc-chip{background:var(--panel);border-color:var(--bd)}
+.ref-big{font-size:32px;letter-spacing:-.025em}
+.bal b,.bill-cell b{font-size:22px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ref-num{background:#ffffff10}
+.ref-card.open{border-color:#ffffff30}
+.ref-card img,.ref-ph{filter:grayscale(1)}
+.ref-btn{background:#ffffff0d}
+.ref-card.open button.ref-btn{background:#f4f4f5;color:#0b0b0c}
+.rw-row{border-bottom-color:#ffffff0e}
+
+/* ── мобильная версия ── */
+@media(max-width:767px){
+  .side{inset:auto 12px max(12px,env(safe-area-inset-bottom));width:auto;height:60px;border-radius:99px;padding:9px 10px;background:#141415e6;border-color:#ffffff1f;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+  .side nav::before{display:none}
+  .side nav a{min-height:0;height:42px;padding:0;border-radius:99px}
+  .side nav a svg{width:22px;height:22px}
+  .side nav .chosen{background:#ffffff1f;color:#fff}
+  .side nav .chosen svg{color:#fff}
+  .side nav a:hover:not(.chosen){background:#ffffff12}
+  .work{margin:0;padding:22px 14px 100px}
+  .welcome-card{background:var(--panel);padding:14px;border-radius:16px}
+  .course{background:var(--panel);border-radius:16px}
+  .library-bar>a{background:var(--panel);border-radius:12px;height:42px}
+  .library-bar>a.live{background:#f4f4f5}
+  .episode.now{background:var(--card2)}
+  .primary,.secondary{border-radius:99px}
+  .course-buttons .primary{border-radius:99px;height:48px;font-size:15px}
+  h1.page{font-size:24px}
+  .lesson-title h1{font-size:21px}
+  .stat b{font-size:20px}
+  #toast{border-radius:14px}
+}
+.acc-strip{margin-top:12px}
+
+/* ── правки ревью ── */
+/* цветные эмодзи в разметке (📍💼💸🔗🔒🌍👁🔥) – в монохром; где есть зелёный индикатор, фильтр не ставим */
+.pf-chip,.pf-lock:not(.open),.pf-money,.ref-top .ref-link-h>span,.viewas>span,.salute,.j-opt b,.ref-ph,.pf-rw-ph{filter:grayscale(1)}
+.ref-tier:not(:has(.ref-card.open)) .ref-need{filter:grayscale(1)}
+/* «✓ открыто» у открытой награды – зелёный индикатор */
+.ref-tier:has(.ref-card.open) .ref-need{color:var(--up)}
+.ref-card.open{border-color:#ffffff30;opacity:1}
+.ref-btn{border-radius:99px}
+/* результат теста: галочка/крестик – цветные индикаторы, рамки спокойнее */
+.quiz .answer.good b{color:var(--up)}
+.quiz .answer.bad b{color:var(--down)}
+.quiz .answer.good{border-color:#3ecf6a4d}
+.quiz .answer.bad{border-color:#ef5a4c4d}
+/* «Подписка активна» – просто точка и текст, без зелёной плашки */
+.pill.on{background:transparent;border-color:#ffffff14}
+/* подпись над курсом – как остальные подписи, без капса */
+.course-kicker{text-transform:none!important;letter-spacing:0!important;font-size:12.5px}
+@media(max-width:767px){
+  /* таблицы начислений/выплат не вылезают за карточку */
+  .table{font-size:12.5px}
+  .table th{font-size:11.5px;padding:8px 6px}
+  .table td{padding:10px 6px}
+  .bal{grid-template-columns:1fr 1fr;gap:8px}
+  .bal div{padding:12px}
+  .bal b{font-size:19px}
+}
+/* админка: 👁 «Глазами ученика» – тоже без цвета */
+#viewas,[data-look]{filter:grayscale(1)}
