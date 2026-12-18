@@ -1,5 +1,5 @@
 import { createClient } from './vendor/supabase-js-2.49.4.js'; // своя копия: без зависимости от чужого CDN
-import { CONFIG } from './config.js?v=1797623954';
+import { CONFIG } from './config.js?v=1797624000';
 
 export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 const $app = document.getElementById('app');
@@ -430,7 +430,7 @@ async function viewLesson(id, params) {
   const mats = (content?.materials || []).filter((m) => m.title);
   const bm = S.bookmarks.has(id);
   $app.innerHTML = shell('#/', `<div class="lesson-page">
-    <header><a class="lp-back" href="#/course/${c.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span><small>Назад к курсу</small>${esc(c.title)}</span></a><span>Урок ${idx + 1} из ${ls.length}</span></header>
+    <header><a class="lp-back" href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Вернуться на главную страницу</span></a><span>Урок ${idx + 1} из ${ls.length}</span></header>
     <div class="lesson-main">
       <div class="player" id="player">${playerHtml(l, content, t)}</div>
       <div class="lesson-arrows">${prev ? `<a href="#/lesson/${prev.id}">← Предыдущий</a>` : '<span>← Предыдущий</span>'}${next ? `<a href="#/lesson/${next.id}">Следующий →</a>` : '<span>Следующий →</span>'}</div>
@@ -965,7 +965,7 @@ async function route() {
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const params = new URLSearchParams(qs || ''); const parts = path.split('/').filter(Boolean);
   // страница вступления открыта всем, в том числе без входа
-  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797623954'); return m.viewJoin($app, parts[1], params); }
+  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797624000'); return m.viewJoin($app, parts[1], params); }
   document.title = CONFIG.name;
   if (!S.session) return viewAuth();
   if (!S.loaded) return;
@@ -978,10 +978,10 @@ async function route() {
     if (parts[0] === 'saved') return viewSaved();
     if (parts[0] === 'chats') return viewChats();
     if (parts[0] === 'profile') return await viewProfile(parts[1]);
-    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797623954'); return m.viewBilling({ $app, shell }); }
-    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797623954'); return m.viewPartner({ $app, shell }); }
+    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797624000'); return m.viewBilling({ $app, shell }); }
+    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797624000'); return m.viewPartner({ $app, shell }); }
     if (parts[0] === 'pay') return await viewPay(params, parts[1]);
-    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797623954'); return m.viewAdmin({ $app, shell, parts, params }); }
+    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797624000'); return m.viewAdmin({ $app, shell, parts, params }); }
     notFound();
   } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>`); }
 }
