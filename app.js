@@ -1,5 +1,5 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { CONFIG } from './config.js?v=1797617083';
+import { createClient } from './vendor/supabase-js-2.49.4.js'; // своя копия: без зависимости от чужого CDN
+import { CONFIG } from './config.js?v=1797620118';
 
 export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 const $app = document.getElementById('app');
@@ -270,7 +270,7 @@ function viewAuth(mode = 'in', msg = '') {
         if (error) throw error; toast('Ссылка отправлена на почту'); viewAuth('in'); return;
       } else if (mode === 'newpass') {
         const { error } = await sb.auth.updateUser({ password: d.password });
-        if (error) throw error; recovering = false; toast('Пароль изменён'); location.hash = '#/'; boot(); return;
+        if (error) throw error; await sb.auth.signOut({ scope: 'others' }).catch(() => {}); recovering = false; toast('Пароль изменён'); location.hash = '#/'; boot(); return;
       }
     } catch (x) { er.textContent = x.message || 'Что-то пошло не так'; }
     btn.disabled = false;
@@ -381,7 +381,38 @@ function episode(l, i, nowId) {
 }
 
 // ── урок ────────────────────────────────────────────────
-let wmTimer = null;
+let wmTimer = null, playTimer = null;
+// ── защита контента ─────────────────────────────────────
+// id устройства (браузера): по нему одно воспроизведение на аккаунт и журнал устройств для админа
+function deviceId() {
+  let d = ''; try { d = localStorage.getItem('lusher-dev') || ''; } catch {}
+  if (!/^[\w-]{8,64}$/.test(d)) { d = crypto.getRandomValues(new Uint32Array(4)).join('-').slice(0, 40); try { localStorage.setItem('lusher-dev', d); } catch {} }
+  return d;
+}
+// видео одновременно идёт только на одном устройстве: аккаунт не раздать друзьям
+async function guardPlayback(l, content) {
+  clearInterval(playTimer);
+  if (S.viewAs || !content?.video_ref) return;
+  const dev = deviceId();
+  const { error } = await sb.rpc('claim_playback', { p_device: dev, p_lesson: l.id, p_ua: navigator.userAgent.slice(0, 300) });
+  if (error) return;
+  playTimer = setInterval(async () => {
+    const pl = document.getElementById('player'); if (!pl) return clearInterval(playTimer);
+    const { data: mine, error: e } = await sb.rpc('check_playback', { p_device: dev });
+    if (e || mine !== false) return;
+    clearInterval(playTimer); clearInterval(wmTimer);
+    pl.innerHTML = `<div class="empty">${lessonCover(l)}</div><div class="locked-screen"><span class="lock" style="position:static">${I.lock}</span><h2>Урок открыт на другом устройстве</h2><p>Смотреть уроки можно на одном устройстве одновременно. Если это не ты – смени пароль в профиле.</p><button class="primary" id="play-here">Смотреть здесь</button></div>`;
+    document.getElementById('play-here').onclick = () => { pl.innerHTML = playerHtml(l, content, 0, true); startWatermark(); guardPlayback(l, content); };
+  }, 20000);
+}
+// запрет копирования, сохранения и печати материалов урока
+document.addEventListener('contextmenu', (e) => { if (e.target.closest?.('.lesson-page') && !e.target.closest('input,textarea')) e.preventDefault(); });
+['copy', 'cut', 'dragstart'].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest?.('.lesson-page') && !e.target.closest?.('input,textarea')) e.preventDefault(); }));
+document.addEventListener('keydown', (e) => {
+  if (!document.querySelector('.lesson-page')) return;
+  const k = (e.key || '').toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && (k === 's' || k === 'p' || k === 'u')) { e.preventDefault(); toast('Материалы урока нельзя сохранить или распечатать'); }
+});
 async function viewLesson(id, params) {
   const l = S.lessons.find((x) => x.id === id);
   if (!l) return notFound();
@@ -409,7 +440,7 @@ async function viewLesson(id, params) {
       <div id="quiz"></div>
       <div class="lesson-panel files files-main"><h4>${I.file}Материалы урока<span>${mats.length}</span></h4><p>${mats.length ? 'Файлы, шаблоны и ссылки к этому уроку.' : 'К этому уроку пока нет файлов.'}</p><div class="files-grid">${mats.map((m, i) => m.path
         ? `<a href="#" data-dl="${i}"><b>${esc(fileExt(m.name))}</b><strong>${esc(m.title)}</strong><span>${fileSize(m.size)} · Скачать</span></a>`
-        : m.url
+        : httpsUrl(m.url)
         ? `<a href="${esc(m.url)}" target="_blank" rel="noopener"><b>LINK</b><strong>${esc(m.title)}</strong><span>Открыть</span></a>`
         : `<div class="f"><b>FILE</b><strong>${esc(m.title)}</strong><span>скоро</span></div>`).join('')}</div></div>
       <div class="lesson-panel desc"><h3>Описание</h3><p>${esc(l.description || 'Описание урока появится позже.')}</p></div>
@@ -422,7 +453,8 @@ async function viewLesson(id, params) {
     </div></div>`);
 
   startWatermark();
-  document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { document.getElementById('player').innerHTML = playerHtml(l, content, +b.dataset.t, true); startWatermark(); document.getElementById('player').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  if (canOpen(l)) guardPlayback(l, content);
+  document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { document.getElementById('player').innerHTML = playerHtml(l, content, +b.dataset.t, true); startWatermark(); guardPlayback(l, content); document.getElementById('player').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   document.getElementById('bm').onclick = () => toggleBookmark(id);
   if (content) bindFeedback(id);
   // файлы урока: ссылка на скачивание живёт минуту и выдаётся только тем, кому открыт урок
@@ -486,7 +518,7 @@ function videoSrc(kind, ref, t, auto) {
   // (в шаблоне плеера Kinescope должно быть включено «Enable watermark»)
   if (kind === 'kinescope') { const vid = ref.trim().replace(/^(https?:\/\/)?kinescope\.io\/(embed\/)?/, '').split(/[?#/]/)[0]; return `https://kinescope.io/embed/${encodeURIComponent(vid)}?t=${t}&watermark=${encodeURIComponent(wmLabel())}${auto ? '&autoplay=1' : ''}`; }
   if (kind === 'youtube') { const m = ref.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); const vid = m ? m[1] : ref; return `https://www.youtube-nocookie.com/embed/${vid}?start=${t}&rel=0${auto ? '&autoplay=1' : ''}`; }
-  if (kind === 'vk' || kind === 'url') return ref;
+  if (kind === 'vk' || kind === 'url') return httpsUrl(ref.trim()) || null; // только https – javascript: в iframe = XSS
   return null;
 }
 function playerHtml(l, content, t = 0, auto = false) {
@@ -504,9 +536,10 @@ function startWatermark() {
   clearInterval(wmTimer);
   const el = document.getElementById('wm'); if (!el) return;
   const label = wmLabel();
-  el.innerHTML = `<span>${esc(label)}</span><span>${esc(label)}</span>`;
-  const move = () => el.querySelectorAll('span').forEach((s) => { s.style.top = (5 + Math.random() * 85) + '%'; s.style.left = (2 + Math.random() * 60) + '%'; });
-  move(); wmTimer = setInterval(move, 7000);
+  const day = new Date().toLocaleDateString('ru-RU');
+  el.innerHTML = `<div class="wm-grid">${Array.from({ length: 24 }, () => `<i>${esc(label)}</i>`).join('')}</div><span>${esc(label)}</span><span>${esc(label)} · ${day}</span><span>${esc(label)}</span>`;
+  const move = () => el.querySelectorAll(':scope > span').forEach((s) => { s.style.top = (4 + Math.random() * 86) + '%'; s.style.left = (2 + Math.random() * 62) + '%'; });
+  move(); wmTimer = setInterval(move, 4000);
 }
 
 async function toggleBookmark(id) {
@@ -654,7 +687,7 @@ async function loadRefSection() {
   const money = !cfg.enabled ? '' : cfg.mode === 'fixed' ? `${rubs(cfg.fixed)} за каждого оплатившего` : `${esc(cfg.percent)}% с ${cfg.scope === 'first' ? 'первой оплаты' : 'каждой оплаты'} приведённых`;
   const t1 = rewards.length ? rewards[0].threshold : 0, open = t1 && paid >= t1, list = rewards.filter((r) => r.threshold === t1);
   const friends = (n) => n + ' ' + plural(n, 'друга', 'друзей', 'друзей');
-  const card = (r) => `<a class="rx-card" href="#/partner"><div class="rx-img">${r.image_url ? `<img src="${esc(r.image_url)}" alt="" loading="lazy">` : '<span>🎁</span>'}</div>
+  const card = (r) => `<a class="rx-card" href="#/partner"><div class="rx-img">${httpsUrl(r.image_url) ? `<img src="${esc(r.image_url)}" alt="" loading="lazy">` : '<span>🎁</span>'}</div>
     <div class="rx-body"><b>${esc(r.title)}</b><span class="rx-pill">${open ? (r.file_path ? '↓ Скачать' : r.manual ? 'Свяжемся с тобой' : 'Открыть') : 'За ' + friends(t1)}</span></div></a>`;
   box.innerHTML = `<div class="rx-head"><i class="rx-ico">${LINK_SVG}</i><h3 class="pf-h">Твоя реферальная ссылка</h3><a class="rx-all" href="#/partner">Вся программа ›</a></div>
     <div class="rx-count"><b>${invited}</b><span>${plural(invited, 'человек', 'человека', 'человек')} по ссылке${paid ? ` · ${paid} ${plural(paid, 'оплатил', 'оплатили', 'оплатили')}` : ''}</span>${money ? `<em class="rx-money">💸 ${money}</em>` : ''}</div>
@@ -824,7 +857,8 @@ function viewProfilePassword() {
     const { error } = await sb.auth.updateUser({ password: n });
     e.target.disabled = false;
     if (error) return toast('Не получилось: ' + error.message);
-    toast('Пароль изменён'); location.hash = '#/profile';
+    await sb.auth.signOut({ scope: 'others' }).catch(() => {}); // выкинуть все остальные устройства
+    toast('Пароль изменён, другие устройства вышли из аккаунта'); location.hash = '#/profile';
   });
 }
 
@@ -927,11 +961,11 @@ function notFound() { $app.innerHTML = shell('', '<div class="empty-collection">
 
 // ── роутер ──────────────────────────────────────────────
 async function route() {
-  clearInterval(wmTimer);
+  clearInterval(wmTimer); clearInterval(playTimer);
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const params = new URLSearchParams(qs || ''); const parts = path.split('/').filter(Boolean);
   // страница вступления открыта всем, в том числе без входа
-  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797617083'); return m.viewJoin($app, parts[1], params); }
+  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797620118'); return m.viewJoin($app, parts[1], params); }
   document.title = CONFIG.name;
   if (!S.session) return viewAuth();
   if (!S.loaded) return;
@@ -944,10 +978,10 @@ async function route() {
     if (parts[0] === 'saved') return viewSaved();
     if (parts[0] === 'chats') return viewChats();
     if (parts[0] === 'profile') return await viewProfile(parts[1]);
-    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797617083'); return m.viewBilling({ $app, shell }); }
-    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797617083'); return m.viewPartner({ $app, shell }); }
+    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797620118'); return m.viewBilling({ $app, shell }); }
+    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797620118'); return m.viewPartner({ $app, shell }); }
     if (parts[0] === 'pay') return await viewPay(params, parts[1]);
-    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797617083'); return m.viewAdmin({ $app, shell, parts, params }); }
+    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797620118'); return m.viewAdmin({ $app, shell, parts, params }); }
     notFound();
   } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>`); }
 }

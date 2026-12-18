@@ -1,5 +1,5 @@
 // Админка: партнёрка (деньги и награды за приведённых) и «Глазами ученика».
-import { sb, S, esc, toast, applyViewAs } from './app.js?v=1797617083';
+import { sb, S, esc, toast, applyViewAs } from './app.js?v=1797620118';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
 const day = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -125,7 +125,7 @@ function rewardModal(r, links, done) {
       const q = r.id ? sb.from('referral_rewards').update(row).eq('id', r.id).select().single() : sb.from('referral_rewards').insert(row).select().single();
       const { data: saved, error } = await q; if (error) throw error;
       const url = $('#wu').value.trim();
-      if (kind === 'link') { if (!/^https?:\/\//.test(url)) throw new Error('ссылка должна начинаться с https://'); const { error: e2 } = await sb.from('referral_reward_links').upsert({ reward_id: saved.id, link_url: url }); if (e2) throw e2; }
+      if (kind === 'link') { if (!/^https:\/\/[^\s"'<>]+$/i.test(url)) throw new Error('ссылка должна начинаться с https://'); const { error: e2 } = await sb.from('referral_reward_links').upsert({ reward_id: saved.id, link_url: url }); if (e2) throw e2; }
       else await sb.from('referral_reward_links').delete().eq('reward_id', saved.id);
       toast('Награда сохранена'); bg.remove(); done();
     } catch (e) { toast('Ошибка: ' + (e.message || e)); $('#ws').disabled = false; $('#ws').textContent = 'Сохранить'; }

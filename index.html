@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://xamsgpxizlprbbkkeetu.supabase.co wss://xamsgpxizlprbbkkeetu.supabase.co; frame-src https:; media-src 'self' blob: https:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000">
   <title>LUSHER</title>
@@ -12,79 +14,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@200..900&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=1797617083">
-  <!-- cabinet.js/admin.js/join.js импортируют './app.js': без карты app.js?v=… и app.js – два разных модуля (двойной запуск, разный S).
-       Карта собирается из версии styles.css: опубликовать.sh переписывает ?v у styles.css и у src app.js одним и тем же $V,
-       поэтому карта и главный скрипт всегда совпадают. Вручную держать ?v у styles.css и app.js одинаковым. -->
-  <script>
-    (function () {
-      var l = document.querySelector('link[rel="stylesheet"][href^="styles.css"]');
-      var m = l && /[?&]v=([^&]+)/.exec(l.getAttribute('href'));
-      var s = document.createElement('script');
-      s.type = 'importmap';
-      s.textContent = JSON.stringify({ imports: { './app.js': './app.js' + (m ? '?v=' + m[1] : '') } });
-      document.currentScript.after(s);
-    })();
-  </script>
+  <link rel="stylesheet" href="styles.css?v=1797620118">
   <!-- концепты оформления: тема хранится в браузере, переключатель – кнопка справа сверху -->
-  <script>
-    // светлая / тёмная / как в системе (тема Family Office): выбор хранится в браузере
-    (function () {
-      var mq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
-      window.applyMode = function () {
-        var p = 'system'; try { p = localStorage.getItem('lusher-mode') || 'system'; } catch (e) {}
-        var dark = p === 'dark' || (p === 'system' && mq && mq.matches);
-        document.documentElement.dataset.pref = p;
-        document.documentElement.dataset.mode = dark ? 'dark' : 'light';
-        document.querySelectorAll('[data-mode-set]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.modeSet === p)); });
-      };
-      window.setMode = function (n) {
-        try { localStorage.setItem('lusher-mode', n); } catch (e) {}
-        applyMode();
-      };
-      window.nextMode = function () {
-        var order = ['system', 'light', 'dark'], cur = document.documentElement.dataset.pref || 'system';
-        var n = order[(order.indexOf(cur) + 1) % order.length];
-        try { localStorage.setItem('lusher-mode', n); } catch (e) {}
-        applyMode();
-      };
-      applyMode();
-      if (mq && mq.addEventListener) mq.addEventListener('change', applyMode);
-    })();
-  </script>
   <link rel="stylesheet" id="theme-css">
-  <script>
-    window.THEMES = [['faza', 'Тёмная'], ['family', 'Family Office'], ['soft', 'Мягкая'], ['base', 'База'], ['air', 'Воздух'], ['mono', 'Моно'], ['paper', 'Бумага'], ['dash', 'Панель'], ['glass', 'Стекло']];
-    (function () {
-      // основная тема – «Мягкая» (с 18.12, поверх Family Office); Family Office – ?theme=family; старая тёмная – ?theme=faza; концепты можно открыть по адресу ?theme=paper | dash | glass
-      var t = new URLSearchParams(location.search).get('theme') || 'soft';
-      document.documentElement.dataset.theme = t;
-      var tv = (document.querySelector('link[href^="styles.css"]') || {}).getAttribute ? (document.querySelector('link[href^="styles.css"]').getAttribute('href').split('?')[1] || '') : '';
-      window.THEME_V = tv ? '?' + tv : '';
-      if (t !== 'faza') document.getElementById('theme-css').href = 'theme-' + t + '.css' + window.THEME_V;
-    })();
-  </script>
+  <script src="head.js?v=1797620118"></script>
 </head>
 <body>
   <div id="app"><div class="boot">Загрузка…</div></div>
   <div id="toast" role="status" aria-live="polite"></div>
   <button id="theme-switch" type="button" aria-label="Сменить оформление"></button>
-  <script>
-    (function () {
-      var b = document.getElementById('theme-switch');
-      var cur = function () { return document.documentElement.dataset.theme; };
-      var label = function () { var t = THEMES.find(function (x) { return x[0] === cur(); }); b.textContent = '◐ ' + (t ? t[1] : ''); };
-      b.onclick = function () {
-        var i = THEMES.findIndex(function (x) { return x[0] === cur(); });
-        var n = THEMES[(i + 1) % THEMES.length][0];
-        document.documentElement.dataset.theme = n;
-        document.getElementById('theme-css').href = n === 'faza' ? '' : 'theme-' + n + '.css' + (window.THEME_V || '');
-        if (n === 'faza') document.getElementById('theme-css').removeAttribute('href');
-        label();
-      };
-      label();
-    })();
-  </script>
-  <script type="module" src="app.js?v=1797617083"></script>
+  <script src="foot.js?v=1797620118"></script>
+  <script type="module" src="app.js?v=1797620118"></script>
 </body>
 </html>

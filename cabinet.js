@@ -1,5 +1,5 @@
 // Кабинет ученика: «Управление подпиской» (#/billing) и «Партнёрка» (#/partner) – по образцу ФАЗЫ.
-import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn } from './app.js?v=1797617083';
+import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn, httpsUrl } from './app.js?v=1797620118';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
 const day = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -100,7 +100,7 @@ export async function viewPartner({ $app, shell }) {
   const tierHtml = (n) => { const open = paid >= n; const list = rewards.filter((r) => r.threshold === n);
     return `<div class="ref-tier"><div class="ref-tier-head"><span class="ref-num">${n}</span><b>За ${n === 1 ? 'одного приведённого' : n + ' ' + plural(n, 'приведённого', 'приведённых', 'приведённых')}</b>
       <span class="ref-need">${open ? '✓ открыто' : '🔒 нужно ещё ' + (n - paid) + ' ' + plural(n - paid, 'человек', 'человека', 'человек')}</span></div>
-      <div class="ref-grid">${list.map((r) => `<div class="ref-card ${open ? 'open' : ''}">${r.image_url ? `<img src="${esc(r.image_url)}" alt="">` : '<div class="ref-ph">🎁</div>'}
+      <div class="ref-grid">${list.map((r) => `<div class="ref-card ${open ? 'open' : ''}">${httpsUrl(r.image_url) ? `<img src="${esc(r.image_url)}" alt="">` : '<div class="ref-ph">🎁</div>'}
         <div class="ref-body"><b>${esc(r.title)}</b>${r.description ? `<p>${esc(r.description)}</p>` : ''}
         ${r.file_path ? `<button class="ref-btn" data-file="${esc(r.file_path)}" ${open ? '' : 'disabled'}>Скачать${r.file_label ? ' · ' + esc(r.file_label) : ''}</button>`
           : r.manual ? `<span class="ref-btn ${open ? 'ok' : ''}">${open ? 'Свяжемся с тобой' : 'За ' + n + ' ' + plural(n, 'друга', 'друзей', 'друзей')}</span>`
@@ -136,6 +136,6 @@ export async function viewPartner({ $app, shell }) {
   });
   $app.querySelectorAll('[data-link]').forEach((x) => x.onclick = async () => {
     const { data: u } = await sb.rpc('reward_link', { p_id: x.dataset.link });
-    if (!u) return toast('Награда пока недоступна'); window.open(u, '_blank', 'noopener');
+    if (!httpsUrl(u)) return toast('Награда пока недоступна'); window.open(u, '_blank', 'noopener');
   });
 }

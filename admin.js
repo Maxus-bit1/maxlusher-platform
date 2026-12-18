@@ -1,15 +1,15 @@
 // Админка: курсы, уроки (видео, материалы, таймкоды, тест), ученики и доступ.
-import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797617083';
-import { CONFIG } from './config.js?v=1797617083';
-import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797617083';
-import { partnerTab, openViewAs } from './admin-partner.js?v=1797617083';
+import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797620118';
+import { CONFIG } from './config.js?v=1797620118';
+import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797620118';
+import { partnerTab, openViewAs } from './admin-partner.js?v=1797620118';
 
 let tab = 'courses';
 // доступ «навсегда» приходит из базы как 'infinity'
 const live = (v) => /infinity/i.test(String(v)) || new Date(v).getTime() > Date.now();
 
 export async function viewAdmin({ $app, shell }) {
-  const tabs = [['courses', 'Курсы и уроки'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['texts', 'Тексты и жалобы'], ['feedback', 'Отзывы'], ['settings', 'Подключения']];
+  const tabs = [['courses', 'Курсы и уроки'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['texts', 'Тексты и жалобы'], ['feedback', 'Отзывы'], ['devices', 'Защита'], ['settings', 'Подключения']];
   $app.innerHTML = shell('#/admin', `<div class="eyebrow">Управление</div><div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap"><h1 class="page">Админка</h1><button class="secondary" id="viewas" style="height:40px;margin-bottom:18px">👁 Глазами ученика</button></div>
     <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div><div id="adm"></div>`);
   $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; viewAdmin({ $app, shell }); });
@@ -20,6 +20,7 @@ export async function viewAdmin({ $app, shell }) {
   if (tab === 'settings') return settingsTab(box);
   if (tab === 'texts') return textsTab(box);
   if (tab === 'feedback') return feedbackTab(box);
+  if (tab === 'devices') return devicesTab(box);
   if (tab === 'pay') return payTab(box);
   if (tab === 'products') return productsTab(box);
   return studentsTab(box);
@@ -646,6 +647,15 @@ async function textsTab(box) {
 }
 
 // ── обратная связь по урокам (lesson_feedback, 015) ──
+// ── защита: аккаунты, с которых уроки смотрят с многих устройств (признак передачи доступа) ──
+async function devicesTab(box) {
+  box.innerHTML = '<div class="muted">Загрузка…</div>';
+  const { data, error } = await sb.rpc('admin_playback_devices');
+  if (error) { box.innerHTML = '<div class="muted">Не получилось загрузить</div>'; return; }
+  box.innerHTML = `<div class="card"><h3>Подозрительные аккаунты</h3><p class="muted">Ученики, которые за 7 дней смотрели уроки с 3 и более устройств. Видео одновременно играет только на одном устройстве, но частая смена устройств – признак, что доступ передали. Водяной знак в видео (имя · ID) показывает, чей аккаунт слил запись.</p>
+    ${(data || []).length ? `<table class="table"><tr><th>Ученик</th><th>Почта</th><th>Устройств</th><th>Последний просмотр</th></tr>${data.map((r) => `<tr><td>${esc(r.name || '–')}<br><small class="muted">${esc(String(r.user_id).slice(0, 8))}</small></td><td>${esc(r.email || '–')}</td><td><b>${r.devices}</b></td><td>${new Date(r.last_at).toLocaleString('ru-RU')}</td></tr>`).join('')}</table>` : '<p>Пока подозрительных аккаунтов нет.</p>'}</div>`;
+}
+
 async function feedbackTab(box) {
   box.innerHTML = '<div class="muted">Загрузка…</div>';
   const r = await sb.from('lesson_feedback').select('*').order('created_at', { ascending: false }).limit(300);
