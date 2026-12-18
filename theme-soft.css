@@ -357,3 +357,18 @@ button:active,.primary:active,.secondary:active,.library-bar>a:active,.side nav 
   .bill-prod .table td.pc-st{grid-column:1}
   .bill-prod .table td.pc-m{grid-column:2;text-align:right;color:var(--dim);font-size:13px;align-self:center}
 }
+/* баннер над страницей покупки */
+.join .j-banner{max-width:1152px;margin:0 auto 24px;border-radius:28px;overflow:hidden;aspect-ratio:4/1;background:var(--tile)}
+.join .j-banner img{display:block;width:100%;height:100%;object-fit:cover}
+.join .j-banner.ph{display:grid;place-items:center;border:1.5px dashed var(--line2);background:none;color:var(--dim);font-size:13.5px;text-align:center;padding:12px}
+@media(max-width:599px){.join .j-banner{aspect-ratio:2/1;border-radius:20px;margin-bottom:14px}}
+@container (max-width:520px){.pb-frame .join .j-banner{aspect-ratio:2/1;border-radius:20px}}
+.pb-frame .auth.join>.j-banner{margin-bottom:14px}
+/* правка на превью: пункт списка – блок текста, плашка – строка */
+.join .j-feat li div.pe{flex:1 1 auto;min-width:0}
+.join .j-badges em.pe{font-style:normal}
+.pb-frame .j-opt .pe{cursor:text}
+.pb-frame .pe-img[data-size]::after{content:"Нажми, чтобы загрузить · лучше " attr(data-size)}
+.join .j-banner{position:relative}
+.pb-form .row:has(>[data-clear]){flex-wrap:nowrap}.pb-form .row:has(>[data-clear])>.input{flex:1;min-width:0}
+.join .j-banner.ph{aspect-ratio:auto;height:64px;border-radius:20px}

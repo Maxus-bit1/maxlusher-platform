@@ -1,8 +1,8 @@
 // Админка: курсы, уроки (видео, материалы, таймкоды, тест), ученики и доступ.
-import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797623593';
-import { CONFIG } from './config.js?v=1797623593';
-import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797623593';
-import { partnerTab, openViewAs } from './admin-partner.js?v=1797623593';
+import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797623817';
+import { CONFIG } from './config.js?v=1797623817';
+import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797623817';
+import { partnerTab, openViewAs } from './admin-partner.js?v=1797623817';
 
 let tab = 'courses';
 // доступ «навсегда» приходит из базы как 'infinity'
@@ -517,6 +517,7 @@ export function pageBuilder(box, p, courses, tariffs, all, back) {
   const st = { tariff: 0, region: 'ru', mode: 'signup', preview: true, edit: true, phone: false };
   const inp = (k, label, ph = '', hint = '') => `<label class="lbl">${label}</label><input class="input" data-k="${k}" value="${esc(pg[k])}" placeholder="${esc(ph)}">${hint ? `<div class="hint">${hint}</div>` : ''}`;
   const area = (k, label, ph, hint = '') => `<label class="lbl">${label}</label><textarea class="input" data-k="${k}" rows="5" placeholder="${esc(ph)}">${esc((pg[k] || []).join('\n'))}</textarea>${hint ? `<div class="hint">${hint}</div>` : ''}`;
+  const upl = (k, id) => `<div class="row" style="gap:6px"><input class="input" data-k="${k}" value="${esc(pg[k])}" placeholder="https://… или загрузи файл"><label class="btn ghost sm" style="cursor:pointer">Загрузить<input type="file" id="${id}" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>${pg[k] ? '' : ''}<button type="button" class="btn ghost sm" data-clear="${k}" title="Убрать">×</button></div>`;
   const chk = (k, label) => `<label class="row" style="gap:8px;margin:6px 0"><input type="checkbox" data-k="${k}" ${pg[k] ? 'checked' : ''}> ${label}</label>`;
   box.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px"><div><button class="btn ghost sm" id="pbback">← Продукты</button>
       <b style="margin-left:10px;font-size:18px">Страница оплаты: ${esc(p.title)}</b>
@@ -528,10 +529,13 @@ export function pageBuilder(box, p, courses, tariffs, all, back) {
       <h4>Адрес</h4><label class="lbl">Ссылка на страницу</label>
       <div class="row" style="gap:6px"><span class="muted" style="font-size:12px;white-space:nowrap">…#/join/</span><input class="input" id="pbslug" value="${esc(slug)}" placeholder="club"></div>
       <div class="hint">Латиница, цифры и дефис. Её ставишь в посты и рассылки.</div>
+      <h4>Баннер сверху</h4>
+      <div class="hint" style="margin:0 0 6px">Необязательно. Лучший размер – <b>2400 × 600 px</b> (4:1), JPG/PNG/WebP или GIF до 15 МБ. Важное держи по центру: на телефоне края обрежутся.</div>
+      ${upl('banner_url', 'pbban')}
       <h4>Слева – форма</h4>
       ${inp('eyebrow', 'Надзаголовок', 'Вступление в клуб')}${inp('title', 'Заголовок', 'Создай аккаунт и вступай в клуб')}${inp('subtitle', 'Подзаголовок', 'Через пару минут после оплаты откроются все уроки')}
       ${inp('button_text', 'Текст кнопки', 'Перейти к оплате', 'Цена подставится сама: «Перейти к оплате · 2 990 ₽».')}
-      ${chk('ask_name', 'Спрашивать имя')}${chk('ask_telegram', 'Спрашивать ник в Telegram')}${chk('ask_instagram', 'Спрашивать ник в Instagram')}${chk('vpn_note', 'Подсказка «выключи VPN на время оплаты»')}
+      ${chk('ask_name', 'Спрашивать имя')}${chk('ask_telegram', 'Спрашивать ник в Telegram')}${chk('ask_instagram', 'Спрашивать ник в Instagram')}${chk('vpn_note', 'Подсказка «выключи VPN на время оплаты»')}${inp('vpn_text', 'Текст подсказки про VPN')}
       <h4>Цены</h4>
       ${tl.length ? tl.map((t) => `<div class="pb-tar"><div class="pb-tname"><input class="input" data-tt="${t.id}" value="${esc(t.title)}" placeholder="Название тарифа"><small>${t.region === 'ru' ? 'оплата из России' : t.region === 'world' ? 'оплата из-за рубежа' : 'для всех'} · ${t.billing === 'recurring' ? 'подписка' : t.months === 0 ? 'навсегда' : t.months + ' мес'}</small></div>
         <div class="pb-price"><input class="input" type="number" min="0" step="1" data-tp="${t.id}" value="${t.price ?? ''}"><span>${t.currency === 'USD' ? '$' : t.currency === 'EUR' ? '€' : '₽'}</span></div>
@@ -542,8 +546,11 @@ export function pageBuilder(box, p, courses, tariffs, all, back) {
       ${inp('card_label', 'Подпись над ценой', 'Подписка на клуб')}
       ${area('features', 'Что входит – по пункту на строку', 'Блоки уроков: ИИ, Instagram, деньги с блога\nТесты после уроков\nЗакрытый чат', 'Пусто – покажем список курсов продукта.')}
       ${area('badges', 'Плашки внизу – по одной на строку', 'Отменить можно в любой день\nОплата из любой страны')}
-      <label class="lbl">Обложка: картинка или гифка «как выглядит внутри» (16:10, до 15 МБ)</label>
-      <div class="row" style="gap:6px"><input class="input" data-k="image_url" value="${esc(pg.image_url)}" placeholder="https://… или загрузи файл"><label class="btn ghost sm" style="cursor:pointer">Загрузить<input type="file" id="pbimg" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label></div>
+      <h4>Картинка в карточке</h4>
+      ${chk('show_shot', 'Показывать блок с картинкой')}
+      ${inp('shot_label', 'Подпись над картинкой', 'Так выглядит ' + CONFIG.name + ' внутри')}
+      <div class="hint" style="margin:6px 0">Скриншот или гифка платформы. Лучший размер – <b>1600 × 1000 px</b> (16:10), JPG/PNG/WebP или GIF до 15 МБ. Гифку лучше до 5 МБ, чтобы страница быстро грузилась.</div>
+      ${upl('image_url', 'pbimg')}
       <h4>Откуда оплачивают</h4>
       <div class="hint" style="margin:0 0 4px">Выбор «Из России / Из другой страны» появится сам, если у продукта есть тарифы для России и для зарубежа (поле «Для кого» в тарифе). Каждый тариф – со своей кассой: Prodamus или GetCourse.</div>
       ${inp('ru_label', 'Кнопка России')}${inp('ru_note', 'Подпись под ней')}${inp('world_label', 'Кнопка зарубежа')}${inp('world_note', 'Подпись под ней')}${inp('world_hint', 'Подсказка при выборе зарубежа')}
@@ -601,6 +608,7 @@ export function pageBuilder(box, p, courses, tariffs, all, back) {
       if (last) { last.focus(); document.getSelection().selectAllChildren(last); }
     });
     prev.querySelector('[data-act="img"]')?.addEventListener('click', () => box.querySelector('#pbimg').click());
+    prev.querySelector('[data-act="banner"]')?.addEventListener('click', () => box.querySelector('#pbban').click());
   }
   let tm; box.querySelector('.pb-form').addEventListener('input', (e) => {
     const t = tl.find((x) => x.id === (e.target.dataset.tt || e.target.dataset.tp));
@@ -612,15 +620,17 @@ export function pageBuilder(box, p, courses, tariffs, all, back) {
   box.querySelector('#pbslug').addEventListener('input', (e) => { slug = e.target.value.trim().toLowerCase(); });
   box.querySelector('#pbphone').onclick = (e) => { st.phone = !st.phone; e.target.textContent = st.phone ? 'Компьютер' : 'Телефон'; draw(); };
   box.querySelector('#pbback').onclick = back;
-  box.querySelector('#pbimg').onchange = async (e) => {
-    const f = e.target.files[0]; if (!f) return;
+  const upload = (inputId, k) => { box.querySelector('#' + inputId).onchange = async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     if (f.size > 15 * 1024 * 1024) return toast('Файл больше 15 МБ – сожми его');
     const path = `${p.id}/${Date.now()}-${f.name.replace(/[^\w.-]+/g, '_')}`;
     toast('Загружаю…');
     const { error } = await sb.storage.from('page-images').upload(path, f, { contentType: f.type, upsert: false });
     if (error) return toast('Не загрузилось: ' + error.message);
-    box.querySelector('[data-k="image_url"]').value = sb.storage.from('page-images').getPublicUrl(path).data.publicUrl; draw(); toast('Картинка загружена');
-  };
+    box.querySelector(`[data-k="${k}"]`).value = sb.storage.from('page-images').getPublicUrl(path).data.publicUrl; draw(); toast('Загружено. Не забудь «Сохранить»');
+  }; };
+  upload('pbimg', 'image_url'); upload('pbban', 'banner_url');
+  box.querySelectorAll('[data-clear]').forEach((b) => b.onclick = () => { box.querySelector(`[data-k="${b.dataset.clear}"]`).value = ''; draw(); });
   box.querySelector('#pbsave').onclick = async () => {
     if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug)) return toast('Адрес: латиница, цифры и дефис, от 2 символов');
     if (all.some((x) => x.id !== p.id && (x.slug || '').toLowerCase() === slug)) return toast('Такой адрес уже занят другим продуктом');
