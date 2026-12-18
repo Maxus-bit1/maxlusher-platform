@@ -4,7 +4,7 @@
    звёзды, таймкоды, счётчики. Шрифт Jost (геометрический, с кириллицей).
    Раскладка и тёмная версия – от темы Family Office (подключается через @import), здесь только подача.
    Открывается по адресу ?theme=soft. */
-@import url('theme-family.css?v=soft14');
+@import url('theme-family.css?v=soft15');
 @import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap');
 
 /* ── токены ── */
@@ -182,3 +182,5 @@ h1.page,.pf-main h1,.lesson-title h1,.course-meta h1{font-weight:600;letter-spac
 /* вкладки «Мои продукты / Уроки» – одинаковые пилюли, без белой рамки вокруг активной */
 .library-bar>a.live{background:var(--pill-bg)!important}
 .library-bar>a.live::before{inset:0!important}
+/* без подпрыгивания при нажатии/наведении */
+button:active,.primary:active,.secondary:active,.library-bar>a:active,.side nav a:active{transform:none!important}

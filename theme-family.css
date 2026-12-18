@@ -731,3 +731,4 @@ h1.page+:not(p):not(.salute){margin-top:18px}
 .rx-count b{font-size:34px;line-height:1;letter-spacing:-.03em}
 .rx-count span{font-size:14px}
 @media(max-width:600px){.rx-count b{font-size:30px}}
+.rx-card:hover{transform:none}

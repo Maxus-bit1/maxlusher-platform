@@ -609,3 +609,13 @@ button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#294cae;color:#fff;fo
 .pf-menu a.pf-mob{display:none}
 @media(max-width:767px){.side nav .nav-desk{display:none!important}.nl-full{display:none}.nl-short{display:inline}.pf-menu a.pf-mob{display:flex}}
 .now-sec h2{margin-top:0}
+/* реферальная программа: две колонки, без пустоты справа */
+.ref-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.ref-layout .cm-box{max-width:none}
+.ref-layout .ref-col>.cm-box:last-child{margin-bottom:0}
+.ref-layout .ref-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ref-layout .bal{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.ref-layout .payout{flex-wrap:wrap}
+@media(max-width:1100px){.ref-layout{grid-template-columns:1fr}.ref-layout .ref-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+/* без «подпрыгивания»: кнопки и карточки не двигаются при нажатии и наведении */
+button:not(:disabled):active,a.primary:active,a.secondary:active{transform:none!important}

@@ -106,7 +106,7 @@ export async function viewPartner({ $app, shell }) {
           : r.manual ? `<span class="ref-btn ${open ? 'ok' : ''}">${open ? 'Свяжемся с тобой' : 'За ' + n + ' ' + plural(n, 'друга', 'друзей', 'друзей')}</span>`
           : `<button class="ref-btn" data-link="${r.id}" ${open ? '' : 'disabled'}>Открыть</button>`}</div></div>`).join('')}</div></div>`; };
   $app.innerHTML = shell('#/partner', `<div class="eyebrow"><a href="#/profile">Профиль</a></div><h1 class="page">Реферальная программа</h1><p class="salute">Приводи друзей – получай деньги с каждой их оплаты и подарки за приведённых</p>
-    <div class="cm-box ref-top"><div class="ref-link-h"><span>🔗</span><b>Твоя реферальная ссылка</b></div>
+    <div class="ref-layout"><div class="ref-col"><div class="cm-box ref-top"><div class="ref-link-h"><span>🔗</span><b>Твоя реферальная ссылка</b></div>
       <div class="ref-stats"><div><b class="ref-big">${d.invited || 0}</b><span>${plural(d.invited || 0, 'человек', 'человека', 'человек')} по ссылке</span></div><div><b class="ref-big">${paid}</b><span>${plural(paid, 'оплатил', 'оплатили', 'оплатили')}</span></div></div>
       <div class="row" style="flex-wrap:wrap"><input class="input" readonly value="${esc(link)}" style="flex:1;min-width:220px"><button class="primary" id="refcopy">Скопировать</button></div>
       ${S.viewAs ? '<p class="hint">Режим просмотра: показана ссылка администратора.</p>' : ''}</div>
@@ -120,7 +120,7 @@ export async function viewPartner({ $app, shell }) {
       ${d.earnings.length ? `<h4 class="sub-h">Начисления</h4><table class="table"><thead><tr><th>Дата</th><th>Кто</th><th>Оплата</th><th>Тебе</th><th></th></tr></thead><tbody>${d.earnings.map((e) => `<tr><td>${day(e.at)}</td><td>${esc(e.who)}</td><td>${rub(e.base)}</td><td><b>${rub(e.amount)}</b></td><td>${e.status === 'canceled' ? chip('возврат', 'warn') : new Date(e.at).getTime() + (cfg.hold_days || 0) * 864e5 > Date.now() ? chip('на проверке', 'muted') : chip('доступно', 'ok')}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Начислений пока нет – поделись ссылкой.</p>'}
       ${d.payouts.length ? `<h4 class="sub-h">Выплаты</h4><table class="table"><thead><tr><th>Дата</th><th>Сумма</th><th>Статус</th><th></th></tr></thead><tbody>${d.payouts.map((o) => `<tr><td>${day(o.at)}</td><td>${rub(o.amount)}</td><td>${o.status === 'paid' ? chip('выплачено', 'ok') : o.status === 'rejected' ? chip('отклонено', 'warn') : chip('в работе', 'muted')}</td><td class="muted">${esc(o.note || '')}</td></tr>`).join('')}</tbody></table>` : ''}
     </div>` : ''}
-    ${tiers.length ? `<div class="cm-box"><h3>Награды за друзей</h3>${tiers.map(tierHtml).join('')}</div>` : ''}`);
+    </div><div class="ref-col">${tiers.length ? `<div class="cm-box"><h3>Награды за друзей</h3>${tiers.map(tierHtml).join('')}</div>` : ''}</div></div>`);
   document.getElementById('refcopy').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); } catch { toast('Выдели ссылку и скопируй вручную'); } };
   document.getElementById('pgo')?.addEventListener('click', async () => {
     if (S.viewAs) return toast('Это режим просмотра');
