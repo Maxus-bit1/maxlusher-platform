@@ -638,11 +638,9 @@ async function viewProfile(sub) {
     ${accStrip()}
     <section class="pf-card pf-mode"><div><h3 class="pf-h">Оформление</h3><p class="muted">Светлая, тёмная или как настроено на устройстве</p></div>${MODE_BTN}</section>
     </div>
-    <section class="pf-card pf-refx" id="pf-ref"><div class="muted">Загрузка…</div></section>
     <nav class="pf-card pf-menu">${PROFILE_MENU().map(([h, t, c]) => `<a href="${h}"${c ? ` class="${c}"` : ''}><span>${esc(t)}</span><i>›</i></a>`).join('')}</nav>
     <button class="pf-card pf-logout" data-act="logout" type="button">Выйти из аккаунта</button>`);
   bindAvatar();
-  loadRefSection();
 }
 // раздел «Твоя реферальная ссылка» в профиле (по образцу ФАЗЫ): счётчик, ссылка, первый уровень наград
 const LINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
