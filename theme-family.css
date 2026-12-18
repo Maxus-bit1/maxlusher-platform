@@ -715,3 +715,19 @@ h1.page+:not(p):not(.salute){margin-top:18px}
 }
 .rx-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:700px){.rx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* профиль: карточка доступа построена как «Оформление» – заголовок, подпись, контрол снизу; верх выровнен */
+.pf-duo{align-items:stretch}
+.pf-duo>.acc-strip{display:grid;gap:12px}
+.acc-card,.pf-duo>.pf-mode{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:14px;padding:24px;margin:0!important;height:100%;color:var(--ink);text-decoration:none}
+.acc-card .pf-h,.pf-duo .pf-mode .pf-h{margin:0 0 4px}
+.acc-ctl{display:flex;align-items:center;gap:12px;align-self:flex-start;padding:6px 8px 6px 6px;border-radius:999px;background:var(--hover)}
+.acc-ctl .acc-ico{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);color:var(--accent-text);flex:none}
+.acc-ctl .acc-ico svg{width:18px;height:18px}
+.acc-ctl .acc-left{display:flex;align-items:baseline;gap:8px;background:none;padding:0;margin:0}
+.acc-ctl .acc-left small{font-size:12px;color:var(--dim)}
+.acc-ctl .acc-go{font-style:normal;color:var(--dim);font-size:18px;padding:0 6px}
+.acc-card:hover .acc-go{color:var(--accent-text)}
+.pf-duo .pf-mode .mode-seg{align-self:flex-start}
+.rx-count b{font-size:34px;line-height:1;letter-spacing:-.03em}
+.rx-count span{font-size:14px}
+@media(max-width:600px){.rx-count b{font-size:30px}}

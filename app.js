@@ -621,7 +621,8 @@ const avaBtn = () => `<button class="pf-ava" id="pf-ava" type="button" aria-labe
 
 // таймеры доступа (клуб и др.): показываются в профиле
 const accStrip = () => !isAdmin() && S.grants.length ? `<section class="acc-strip">${S.grants.map((g) => { const p = S.products.find((x) => x.id === g.product_id); if (!p) return ''; const inf = /infinity/i.test(String(g.active_until));
-  return `<a href="#/billing" class="acc-chip"><i class="acc-ico">${I.clock}</i><span class="acc-body"><small>${esc(p.title)}</small><b>${inf ? 'Доступ навсегда' : 'Доступ активен'}</b></span>${inf ? '' : `<span class="acc-left"><small>осталось</small>${timerHtml(g.active_until)}</span>`}<i class="acc-go">›</i></a>`; }).join('')}</section>` : '';
+  return `<a href="#/billing" class="pf-card acc-card"><div><h3 class="pf-h">${esc(p.title)}</h3><p class="muted">${inf ? 'Доступ навсегда' : 'Доступ активен · управление подпиской'}</p></div>
+    <div class="acc-ctl"><i class="acc-ico">${I.clock}</i>${inf ? '<span class="acc-left"><b>∞</b></span>' : `<span class="acc-left"><small>осталось</small>${timerHtml(g.active_until)}</span>`}<i class="acc-go">›</i></div></a>`; }).join('')}</section>` : '';
 async function viewProfile(sub) {
   if (sub) return Object.hasOwn(PROFILE_SUBS, sub) ? await PROFILE_SUBS[sub]() : (location.hash = '#/profile');
   const p = S.profile || {}, ig = igNick(p.instagram);
