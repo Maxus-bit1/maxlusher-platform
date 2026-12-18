@@ -297,6 +297,7 @@ function viewHome() {
   const fresh = [...S.lessons].filter((l) => l.published).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 10);
   $app.innerHTML = shell('#/', `
     <section class="welcome-card">
+      ${next ? `<h2 class="now-h">Смотреть сейчас</h2>` : ''}
       ${next ? `<a class="resume" href="#/lesson/${next.id}">
         <div class="thumb">${lessonCover(next)}${next.duration_min ? `<span class="time">${next.duration_min}:00</span>` : ''}<span class="track"><i style="width:${isDone(next.id) ? 100 : 0}%"></i></span></div>
         <div class="resume-txt"><small>${esc(nc.title)} · Урок ${lessonsOf(nc.id).indexOf(next) + 1}</small><h2>${esc(next.title)}</h2>

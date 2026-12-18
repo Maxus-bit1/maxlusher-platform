@@ -702,3 +702,6 @@ h1.page+:not(p):not(.salute){margin-top:18px}
 .chats-lock{opacity:.6}
 .rx-input{min-height:52px;flex:none}.rx-link .rx-input{flex:1}
 @media(max-width:600px){.rx-input{width:100%}}
+.welcome-card .now-h{margin:0 0 14px;font-size:var(--fs-h2);font-weight:600;letter-spacing:-.02em;line-height:1.3;width:100%}
+.welcome-card:has(.now-h){flex-direction:column;align-items:stretch}
+@media(max-width:600px){.welcome-card .now-h{font-size:19px;margin:2px 2px 12px}}

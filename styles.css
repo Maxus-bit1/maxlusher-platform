@@ -604,3 +604,4 @@ button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#294cae;color:#fff;fo
 .acc-go{font-style:normal;font-size:22px;color:var(--muted);margin-left:4px}
 .pf-duo{display:grid;gap:12px}
 .pf-refbanner{display:flex;align-items:center;gap:14px}.pf-rb-txt{flex:1}.pf-rb-ico svg{width:22px}
+.now-h{margin:0 0 14px;font-size:19px;line-height:24px}
