@@ -4,7 +4,7 @@
    звёзды, таймкоды, счётчики. Шрифт Jost (геометрический, с кириллицей).
    Раскладка и тёмная версия – от темы Family Office (подключается через @import), здесь только подача.
    Открывается по адресу ?theme=soft. */
-@import url('theme-family.css?v=soft2');
+@import url('theme-family.css?v=soft4');
 @import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap');
 
 /* ── токены ── */
@@ -111,7 +111,7 @@ h1.page,.pf-main h1,.lesson-title h1,.course-meta h1{font-weight:600;letter-spac
 /* правки после просмотра */
 .side .mode-tg{margin:4px 0 0}
 .announce{margin:2px 0 14px}
-.side-user::after,.side-user.chosen::after,.side .chosen::after{background:var(--orange)!important}
+@media(min-width:1001px){.side-user::after,.side-user.chosen::after,.side nav a.chosen::after{background:var(--orange)!important}}
 /* карточка «Продолжить» – белая (просьба Макса 18.12), графит убран */
 .welcome-card{background:var(--card);color:var(--ink)}
 .welcome-card .salute,.welcome-card .resume-txt small,.welcome-card .resume-txt span{color:var(--dim)}
@@ -120,3 +120,32 @@ h1.page,.pf-main h1,.lesson-title h1,.course-meta h1{font-weight:600;letter-spac
 .welcome-card .secondary{background:var(--tile);color:var(--ink)}
 .welcome-card .secondary:hover{background:var(--tile2)}
 .mode-seg{background:var(--tile)}
+/* плашка доступа: белая карточка, оранжевый таймер */
+.acc-chip{background:var(--card)!important;border-radius:var(--r-tile)!important;padding:16px 20px 16px 16px}
+.acc-chip:hover{background:var(--card)!important;box-shadow:0 6px 20px #0000000f}
+.acc-ico{background:var(--orange-soft);color:var(--orange-ink);width:46px;height:46px}
+.acc-left .timer{color:var(--orange-ink);font-size:20px}
+.acc-left{background:var(--tile);border-radius:16px;padding:8px 14px}
+@media(max-width:480px){.acc-left{border-top:0;padding:10px 14px}}
+
+/* карточка «Продолжить»: большая обложка сверху, текст и кнопки под ней */
+.welcome-card{padding:12px 12px 22px}
+.resume{flex-direction:column;align-items:stretch;gap:18px}
+.resume .thumb{width:100%!important;aspect-ratio:21/9;height:auto;border-radius:20px!important;overflow:hidden;box-shadow:0 14px 34px #0000002e}
+.resume .thumb .cover-inner{font-size:min(6cqw,46px);padding:0 8%}
+.resume .thumb .time{font-size:13px;padding:3px 8px;right:14px;bottom:14px;border-radius:8px}
+.resume-txt{padding:0 12px}
+.resume-txt h2{font-size:26px;margin:6px 0 12px}
+.resume-txt .track{max-width:360px}
+.resume-btns{padding:0 12px;margin-top:18px}
+@media(max-width:767px){
+  .welcome-card{padding:8px 8px 16px}
+  .resume{gap:14px}
+  .resume .thumb{aspect-ratio:16/9;border-radius:18px!important}
+  .resume .thumb .cover-inner{font-size:8cqw}
+  .resume-txt,.resume-btns{padding:0 8px}
+  .resume-txt h2{font-size:20px}
+}
+/* без оранжевой рамки у первого нового урока */
+.news-row .new-card:first-child .thumb:after{border:1px solid #ffffff14!important}
+@media(min-width:1001px){.side .announce{margin:2px 0 8px}.side .mode-seg{order:1;margin:0 0 14px}}

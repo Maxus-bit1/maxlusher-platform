@@ -195,8 +195,8 @@ function shell(active, inner) {
       <a class="side-brand" href="#/"><i></i>${esc(CONFIG.name)}</a>
       <nav>${nav.map(([h, i, t]) => `<a href="${h}" class="${active === h ? 'chosen' : ''}">${I[i]}<span>${t}</span></a>`).join('')}
         <a href="#/profile" class="side-mobile-user ${active === '#/profile' ? 'chosen' : ''}">${photo()}</a></nav>
-      ${MODE_BTN}
       <button class="announce" data-act="announce">${I.tg}<span>Эфиры / Анонсы</span></button>
+      ${MODE_BTN}
       <div class="side-bottom">
         <div class="side-meter"><div><span>Усвоено материала</span><b>${pct}%</b></div><span class="track"><i style="width:${pct}%"></i></span></div>
         <a class="side-user" href="#/profile">${photo()}<span><b>${esc(S.profile?.name || '')}</b><small>${esc(st)}</small></span></a>
@@ -284,7 +284,7 @@ function nextLesson() {
 }
 function libraryBar(tab) {
   return `<div class="library-bar">
-    <a href="#/" class="${tab === 'playlists' ? 'live' : ''}">${I.grid}Плейлисты</a>
+    <a href="#/" class="${tab === 'playlists' ? 'live' : ''}">${I.grid}Мои продукты</a>
     <a href="#/courses" class="${tab === 'lessons' ? 'live' : ''}">${I.play}Уроки</a>
     <div class="finder">${I.search}<input id="q" placeholder="Спроси что угодно – найду урок и нужный момент" autocomplete="off"><label>✦ <span>Умный поиск</span></label><div class="matches" id="res" hidden></div></div>
   </div>`;
@@ -295,9 +295,7 @@ function viewHome() {
   const started = S.progress.size > 0;
   const fresh = [...S.lessons].filter((l) => l.published).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 10);
   $app.innerHTML = shell('#/', `
-    <div class="home-top">${MODE_BTN}</div>
     <section class="welcome-card">
-      <p class="salute">С возвращением, <strong>${esc(name)}</strong> · ${started ? 'Продолжай с того места, где остановился' : 'Начни с первого урока'}</p>
       ${next ? `<a class="resume" href="#/lesson/${next.id}">
         <div class="thumb">${lessonCover(next)}${next.duration_min ? `<span class="time">${next.duration_min}:00</span>` : ''}<span class="track"><i style="width:${isDone(next.id) ? 100 : 0}%"></i></span></div>
         <div class="resume-txt"><small>${esc(nc.title)} · Урок ${lessonsOf(nc.id).indexOf(next) + 1}</small><h2>${esc(next.title)}</h2>
@@ -610,7 +608,8 @@ const avaFile = '<input type="file" id="pf-file" accept="image/png,image/jpeg,im
 const avaBtn = () => `<button class="pf-ava" id="pf-ava" type="button" aria-label="Загрузить фото">${photo()}<span class="pf-ava-edit">Фото</span></button>`;
 
 // таймеры доступа (клуб и др.): показываются в профиле
-const accStrip = () => !isAdmin() && S.grants.length ? `<section class="acc-strip">${S.grants.map((g) => { const p = S.products.find((x) => x.id === g.product_id); return p ? `<a href="#/billing" class="acc-chip"><small>${esc(p.title)}</small><span>${/infinity/i.test(String(g.active_until)) ? 'доступ навсегда' : 'осталось ' + timerHtml(g.active_until)}</span></a>` : ''; }).join('')}</section>` : '';
+const accStrip = () => !isAdmin() && S.grants.length ? `<section class="acc-strip">${S.grants.map((g) => { const p = S.products.find((x) => x.id === g.product_id); if (!p) return ''; const inf = /infinity/i.test(String(g.active_until));
+  return `<a href="#/billing" class="acc-chip"><i class="acc-ico">${I.clock}</i><span class="acc-body"><small>${esc(p.title)}</small><b>${inf ? 'Доступ навсегда' : 'Доступ активен'}</b></span>${inf ? '' : `<span class="acc-left"><small>осталось</small>${timerHtml(g.active_until)}</span>`}<i class="acc-go">›</i></a>`; }).join('')}</section>` : '';
 async function viewProfile(sub) {
   if (sub) return Object.hasOwn(PROFILE_SUBS, sub) ? await PROFILE_SUBS[sub]() : (location.hash = '#/profile');
   const p = S.profile || {}, ig = igNick(p.instagram);
@@ -623,6 +622,7 @@ async function viewProfile(sub) {
         : '<p>Укажи свой Instagram <a href="#/profile/edit">в профиле</a> – здесь появится рост подписчиков.</p>'}</div>
     </section>
     ${accStrip()}
+    <section class="pf-card pf-mode"><div><h3 class="pf-h">Оформление</h3><p class="muted">Светлая, тёмная или как настроено на устройстве</p></div>${MODE_BTN}</section>
     <div class="pf-cols">
       <section class="pf-card pf-ref" id="pf-ref"><h3 class="pf-h">Твоя реферальная ссылка</h3><div class="muted">Загрузка…</div></section>
       <nav class="pf-card pf-menu">${PROFILE_MENU().map(([h, t]) => `<a href="${h}"><span>${esc(t)}</span><i>›</i></a>`).join('')}</nav>

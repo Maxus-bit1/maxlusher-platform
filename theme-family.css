@@ -600,3 +600,19 @@ h1.page+:not(p):not(.salute){margin-top:18px}
 .side .mode-seg button{padding:0 7px;font-size:12px}
 .home-top .mode-seg{width:auto}
 @media(max-width:1000px){.side .mode-seg{display:none}}
+/* блок «Оформление» в профиле */
+.pf-mode{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:12px 0}
+.pf-mode .pf-h{margin:0 0 4px}
+.pf-mode p{margin:0;font-size:13px}
+.pf-mode .mode-seg button{padding:0 16px;font-size:13.5px;height:36px}
+@media(max-width:767px){.pf-mode .mode-seg{width:100%}.pf-mode .mode-seg button{padding:0 8px;font-size:13px}}
+/* плашка доступа в профиле */
+.acc-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:12px}
+.acc-chip{min-width:0;padding:16px 18px;transition:background .15s}
+.acc-ico{background:var(--accent-soft);color:var(--accent-text)}
+.acc-body small{color:var(--dim);font-size:12.5px}
+.acc-body b{color:var(--ink)}
+.acc-left small{color:var(--dim);font-size:12px}
+.acc-left .timer{font-family:var(--mono);font-size:19px;letter-spacing:-.02em;color:var(--ink)}
+.acc-go{color:var(--dim)}
+@media(max-width:480px){.acc-chip{flex-wrap:wrap;row-gap:12px}.acc-left{order:4;flex-basis:100%;flex-direction:row;justify-content:space-between;align-items:baseline;margin:0;padding-top:12px;border-top:1px solid var(--line)}.acc-go{margin-left:auto}}

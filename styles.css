@@ -572,7 +572,7 @@ button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#294cae;color:#fff;fo
 .tag.warn{background:#2c2312;color:#ffb547}
 @media(max-width:767px){.tx-row.two{grid-template-columns:1fr}}
 /* переключатель светлой/тёмной – только в теме Family Office */
-.mode-tg,.mode-seg,.home-top{display:none}
+.mode-tg,.mode-seg,.home-top,.pf-mode{display:none}
 /* материалы урока – в основной колонке перед описанием */
 .files-main h4 span{margin-left:auto}
 .files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
@@ -593,3 +593,12 @@ button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#294cae;color:#fff;fo
 .fb-count{margin-left:auto;font-size:12px;color:var(--dim,#929296);font-variant-numeric:tabular-nums}
 .fb-done{margin:0 0 14px;color:var(--green-text,#8ea6ea)}
 .fb-adm-stars{color:#f2c94c;letter-spacing:1px}.fb-adm-stars i{font-style:normal;opacity:.25}
+/* плашка доступа в профиле (клуб и др.) */
+.acc-chip{flex-direction:row;align-items:center;gap:14px}
+.acc-ico{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#ffffff10}
+.acc-ico svg{width:20px;height:20px}
+.acc-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.acc-body b{font-size:15px;font-weight:600}
+.acc-left{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto;text-align:right}
+.acc-left .timer{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc-go{font-style:normal;font-size:22px;color:var(--muted);margin-left:4px}
