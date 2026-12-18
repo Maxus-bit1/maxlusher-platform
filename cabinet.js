@@ -1,5 +1,5 @@
 // Кабинет ученика: «Управление подпиской» (#/billing) и «Партнёрка» (#/partner) – по образцу ФАЗЫ.
-import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink } from './app.js';
+import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn } from './app.js';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
 const day = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -42,23 +42,26 @@ export async function viewBilling({ $app, shell }) {
   const products = data.products || [], payments = data.payments || [];
   const card = (x) => {
     const on = alive(x.active_until), l = x.last || {}, rec = l.billing === 'recurring', off = !!x.autorenew_off_at, inf = forever(x.active_until);
-    const sub = rec && on && !inf, pid = esc(x.product_id), last4 = cardMask(l);
+    // подписка – если последняя оплата регулярная ИЛИ в кассе Prodamus есть подписка по продукту
+    // (подписчик мог продлить разовым тарифом – подписка в кассе при этом продолжает списывать, её надо уметь отменить)
+    const ks = x.kassa_sub, kassaSub = ks === 'active' || ks === 'off';
+    const sub = (rec || kassaSub) && on && !inf, pid = esc(x.product_id), last4 = cardMask(l);
     const left = `<div class="bill-box"><small class="bill-box-h">Способ оплаты</small>
       ${l.at ? `<div class="pm"><span class="pm-ico">${CARD_ICON}</span><div class="pm-t"><b>${esc(methodName(l))}</b>${last4 ? `<span class="pm-mask">•••• ${esc(last4)}</span>` : '<small>данные карты появятся после первого списания</small>'}</div>${on ? '<span class="chip ok">активная</span>' : ''}</div>
         <p class="pm-note">Касса: ${kassa(l.provider)}${l.tariff ? ' · тариф «' + esc(l.tariff) + '»' : ''}</p>`
         : `<p class="muted" style="margin:10px 0">${x.source === 'manual' ? 'Доступ выдан вручную – оплат не было.' : x.source === 'просмотр' ? 'В режиме просмотра оплаты не показываются.' : 'Оплат пока не было.'}</p>`}
       <button class="secondary pm-add" type="button" data-addcard="${pid}">+ Добавить карту</button></div>`;
     const right = `<div class="bill-box"><small class="bill-box-h">${sub ? (off ? 'Автопродление выключено' : 'Следующее списание') : 'Доступ'}</small>
-      ${sub && !off ? `<div class="nx-date">${day(x.active_until)}</div><div class="nx-meta">в ${time(x.active_until)} · <b>${rub(l.price || l.amount)}</b> · спишем с карты</div>`
+      ${sub && !off ? `<div class="nx-date">${day(x.active_until)}</div><div class="nx-meta">в ${time(x.active_until)} · ${rec ? `<b>${rub(l.price || l.amount)}</b> · спишем с карты` : 'спишем с карты по тарифу подписки'}</div>`
         : sub ? `<div class="nx-date">до ${day(x.active_until)}</div><div class="nx-meta">Автопродление выключено, доступ до ${day(x.active_until)} – списаний больше не будет.</div>`
         : on ? `<div class="nx-date">${inf ? 'Навсегда' : 'до ' + day(x.active_until)}</div><div class="nx-meta">${inf ? 'доступ без срока' : 'разовая оплата – автосписаний нет'}</div>`
         : `<div class="nx-date">Доступ закончился</div><div class="nx-meta">${esc(untilLabel(x.active_until))}</div>`}
       ${on && !inf ? `<div class="nx-left"><span class="muted">Осталось</span>${timerHtml(x.active_until)}</div>` : ''}
       <div class="nx-act"><a class="secondary" href="#/pay/${pid}">${on ? 'Продлить' : 'Вернуть доступ'}</a>
-        ${sub ? (off ? `<button class="primary" type="button" data-renew="${pid}|1">Включить снова</button>` : `<button class="nx-cancel" type="button" data-renew="${pid}|0">Отменить подписку</button>`) : ''}</div></div>`;
+        ${sub ? (off ? (x.kassa_sub === 'off_user' || x.kassa_sub === 'finished' ? `<a class="primary" href="#/pay/${pid}">Оформить заново</a>` : `<button class="primary" type="button" data-renew="${pid}|1">Включить снова</button>`) : `<button class="nx-cancel" type="button" data-renew="${pid}|0">Отменить подписку</button>`) : ''}</div></div>`;
     return `<section class="bill-prod"><div class="bill-head"><div><small class="muted">Продукт</small><h3>${esc(x.title)}</h3></div>${on ? chip(sub && !off ? 'Подписка активна' : 'Доступ открыт', 'ok') : chip('Доступ закончился', 'warn')}</div>
       <div class="bill-two">${left}${right}</div>
-      ${rec ? '<p class="hint" style="margin-top:10px">Данные карты хранит касса Prodamus – на платформе их нет. Сменить карту: оплати продление новой картой или открой ссылку из письма Prodamus о подписке.</p>' : ''}</section>`;
+      ${rec || kassaSub ? '<p class="hint" style="margin-top:10px">Данные карты хранит касса Prodamus – на платформе их нет. Сменить карту: оплати продление новой картой или открой ссылку из письма Prodamus о подписке.</p>' : ''}</section>`;
   };
   const many = new Set(payments.map((p) => p.product)).size > 1;
   $app.innerHTML = shell('#/profile', `<a class="pf-back" href="#/profile">‹ Назад</a><h1 class="page">Управление подпиской</h1>
@@ -71,9 +74,16 @@ export async function viewBilling({ $app, shell }) {
     if (S.viewAs) return toast('Это режим просмотра – кнопки не работают');
     if (on === '0' && !confirm('Отменить подписку? Списаний больше не будет, доступ сохранится до конца оплаченного срока.')) return;
     b.disabled = true;
-    const { data: r, error } = await sb.rpc('set_autorenew', { p_product: pid, p_on: on === '1' });
+    // сначала касса Prodamus (функция sub-manage), отметка «отменено» ставится только после её ответа
+    let r; try { r = await callFn('sub-manage', { product_id: pid, on: on === '1' }); } catch { r = null; }
     b.disabled = false;
-    if (error || r?.status !== 'ok') return toast('Не получилось. Напиши в поддержку.');
+    if (r?.status !== 'ok') {
+      const fallback = on === '1' ? 'Не получилось включить автопродление в кассе, попробуй позже или напиши в поддержку.'
+        : 'Не получилось отключить автопродление в кассе, попробуй позже или напиши в поддержку.';
+      toast(r?.message || fallback);
+      if (r?.status === 'resubscribe') viewBilling({ $app, shell });
+      return;
+    }
     toast(on === '1' ? 'Автопродление включено' : 'Подписка отменена – доступ сохранится до конца срока'); viewBilling({ $app, shell });
   }));
 }

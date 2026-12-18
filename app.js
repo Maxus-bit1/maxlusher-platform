@@ -684,7 +684,22 @@ function viewProfileEdit() {
 // Стандартная смена почты Supabase не принимает служебный адрес, поэтому: код на почту (функция link-email) → ввод кода → сервер меняет почту.
 const tgOnly = () => (S.session?.user?.email || '').endsWith('@telegram.invalid');
 let emailStep = null; // { email, needPw } – код отправлен, ждём ввода
+// шаг «ввести код» переживает перезагрузку страницы: храним в sessionStorage на 15 минут (столько живёт код), только для этого аккаунта
+const EM_KEY = 'emailStep';
+function setEmailStep(v) {
+  emailStep = v;
+  try { v ? sessionStorage.setItem(EM_KEY, JSON.stringify({ ...v, uid: S.session?.user?.id, until: Date.now() + 15 * 60_000 })) : sessionStorage.removeItem(EM_KEY); } catch { /* приватный режим */ }
+}
+function loadEmailStep() {
+  if (emailStep) return;
+  try {
+    const v = JSON.parse(sessionStorage.getItem(EM_KEY) || 'null');
+    if (v && v.uid === S.session?.user?.id && v.until > Date.now() && typeof v.email === 'string') emailStep = { email: v.email, needPw: !!v.needPw };
+    else sessionStorage.removeItem(EM_KEY);
+  } catch { /* пусто */ }
+}
 function viewProfileEmail() {
+  loadEmailStep();
   const u = S.session.user, unver = u.app_metadata?.email_unverified === true;
   let inner;
   if (emailStep) inner = `<p class="muted">Код отправлен на <b style="color:#fff">${esc(emailStep.email)}</b>. Введи 6 цифр из письма.</p>
@@ -712,7 +727,7 @@ async function sendEmailCode(email, btn, password) {
   const body = { action: 'send', email }; if (password) body.password = password;
   btn.disabled = true; const r = await linkEmail(body); btn.disabled = false;
   if (r.status !== 'sent') return toast(r.message || 'Не получилось отправить код');
-  emailStep = { email, needPw: !!password }; toast('Код отправлен на ' + email); route();
+  setEmailStep({ email, needPw: !!password }); toast('Код отправлен на ' + email); route();
   setTimeout(() => document.getElementById('em-code')?.focus(), 50);
 }
 function bindEmailLink() {
@@ -729,7 +744,7 @@ function bindEmailLink() {
   }
   const self = document.getElementById('em-self');
   self?.addEventListener('click', () => sendEmailCode((u.email || '').toLowerCase(), self));
-  document.getElementById('em-other')?.addEventListener('click', () => { emailStep = null; route(); });
+  document.getElementById('em-other')?.addEventListener('click', () => { setEmailStep(null); route(); });
   const rs = document.getElementById('em-resend');
   rs?.addEventListener('click', () => sendEmailCode(emailStep.email, rs));
   const ok = document.getElementById('em-ok'); if (!ok) return;
@@ -740,8 +755,8 @@ function bindEmailLink() {
     const c = code.value.replace(/\D/g, '');
     if (c.length !== 6) return toast('Код – 6 цифр из письма');
     ok.disabled = true; const r = await linkEmail({ action: 'verify', code: c }); ok.disabled = false;
-    if (r.status !== 'linked') { if (['expired', 'locked', 'no_code', 'taken'].includes(r.status)) { emailStep = null; route(); } return toast((r.message || 'Не получилось') + (r.left > 0 ? ` Осталось попыток: ${r.left}.` : '')); }
-    emailStep = null;
+    if (r.status !== 'linked') { if (['expired', 'locked', 'no_code', 'taken'].includes(r.status)) { setEmailStep(null); route(); } return toast((r.message || 'Не получилось') + (r.left > 0 ? ` Осталось попыток: ${r.left}.` : '')); }
+    setEmailStep(null);
     await sb.auth.refreshSession();
     const { data } = await sb.auth.getSession(); S.session = data.session;
     toast('Почта привязана: ' + r.email); location.hash = '#/profile'; await reload();
