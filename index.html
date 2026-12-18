@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@200..900&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=1797600587">
+  <link rel="stylesheet" href="styles.css?v=1797602352">
   <!-- cabinet.js/admin.js/join.js импортируют './app.js': без карты app.js?v=… и app.js – два разных модуля (двойной запуск, разный S).
        Карта собирается из версии styles.css: опубликовать.sh переписывает ?v у styles.css и у src app.js одним и тем же $V,
        поэтому карта и главный скрипт всегда совпадают. Вручную держать ?v у styles.css и app.js одинаковым. -->
@@ -29,12 +29,14 @@
   <!-- концепты оформления: тема хранится в браузере, переключатель – кнопка справа сверху -->
   <link rel="stylesheet" id="theme-css">
   <script>
-    window.THEMES = [['faza', 'Тёмная'], ['base', 'База'], ['air', 'Воздух'], ['mono', 'Моно'], ['paper', 'Бумага'], ['dash', 'Панель'], ['glass', 'Стекло']];
+    window.THEMES = [['faza', 'Тёмная'], ['family', 'Family Office'], ['base', 'База'], ['air', 'Воздух'], ['mono', 'Моно'], ['paper', 'Бумага'], ['dash', 'Панель'], ['glass', 'Стекло']];
     (function () {
       // основная тема – тёмная (как ФАЗА); концепты можно открыть по адресу ?theme=paper | dash | glass
       var t = new URLSearchParams(location.search).get('theme') || 'faza';
       document.documentElement.dataset.theme = t;
-      if (t !== 'faza') document.getElementById('theme-css').href = 'theme-' + t + '.css';
+      var tv = (document.querySelector('link[href^="styles.css"]') || {}).getAttribute ? (document.querySelector('link[href^="styles.css"]').getAttribute('href').split('?')[1] || '') : '';
+      window.THEME_V = tv ? '?' + tv : '';
+      if (t !== 'faza') document.getElementById('theme-css').href = 'theme-' + t + '.css' + window.THEME_V;
     })();
   </script>
 </head>
@@ -51,13 +53,13 @@
         var i = THEMES.findIndex(function (x) { return x[0] === cur(); });
         var n = THEMES[(i + 1) % THEMES.length][0];
         document.documentElement.dataset.theme = n;
-        document.getElementById('theme-css').href = n === 'faza' ? '' : 'theme-' + n + '.css';
+        document.getElementById('theme-css').href = n === 'faza' ? '' : 'theme-' + n + '.css' + (window.THEME_V || '');
         if (n === 'faza') document.getElementById('theme-css').removeAttribute('href');
         label();
       };
       label();
     })();
   </script>
-  <script type="module" src="app.js?v=1797600587"></script>
+  <script type="module" src="app.js?v=1797602352"></script>
 </body>
 </html>
