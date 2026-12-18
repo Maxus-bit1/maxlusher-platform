@@ -562,3 +562,7 @@ h1.page+:not(p):not(.salute){margin-top:18px}
   .chip.ok,.pill.on,.tag.free,.ref-btn.ok,.done-chip{color:#17803d}
   .chip.warn,.tag.warn{color:#8f5600}
 }
+
+/* логотип: старый маскот LUSHER вместо квадрата-искры Family Office (просьба Макса 18.12) */
+.side-brand i,.auth>header .side-brand i{background:#000 url(img/mascot.gif) center/cover no-repeat!important;-webkit-mask:none!important;mask:none!important;box-shadow:0 0 0 1px #00000014!important}
+@media (prefers-color-scheme:dark){.side-brand i,.auth>header .side-brand i{box-shadow:0 0 0 1px #ffffff14!important}}
