@@ -1,15 +1,15 @@
 // Админка: курсы, уроки (видео, материалы, таймкоды, тест), ученики и доступ.
-import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797620118';
-import { CONFIG } from './config.js?v=1797620118';
-import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797620118';
-import { partnerTab, openViewAs } from './admin-partner.js?v=1797620118';
+import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797621213';
+import { CONFIG } from './config.js?v=1797621213';
+import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797621213';
+import { partnerTab, openViewAs } from './admin-partner.js?v=1797621213';
 
 let tab = 'courses';
 // доступ «навсегда» приходит из базы как 'infinity'
 const live = (v) => /infinity/i.test(String(v)) || new Date(v).getTime() > Date.now();
 
 export async function viewAdmin({ $app, shell }) {
-  const tabs = [['courses', 'Курсы и уроки'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['texts', 'Тексты и жалобы'], ['feedback', 'Отзывы'], ['devices', 'Защита'], ['settings', 'Подключения']];
+  const tabs = [['courses', 'Курсы и уроки'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['texts', 'Тексты и жалобы'], ['feedback', 'Отзывы'], ['devices', 'Защита'], ['team', 'Команда'], ['settings', 'Подключения']];
   $app.innerHTML = shell('#/admin', `<div class="eyebrow">Управление</div><div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap"><h1 class="page">Админка</h1><button class="secondary" id="viewas" style="height:40px;margin-bottom:18px">👁 Глазами ученика</button></div>
     <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div><div id="adm"></div>`);
   $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; viewAdmin({ $app, shell }); });
@@ -21,6 +21,7 @@ export async function viewAdmin({ $app, shell }) {
   if (tab === 'texts') return textsTab(box);
   if (tab === 'feedback') return feedbackTab(box);
   if (tab === 'devices') return devicesTab(box);
+  if (tab === 'team') return teamTab(box);
   if (tab === 'pay') return payTab(box);
   if (tab === 'products') return productsTab(box);
   return studentsTab(box);
@@ -512,6 +513,7 @@ function tariffModal(t, productId, done) {
 const slugify = (t) => String(t || '').toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'product';
 function pageBuilder(box, p, courses, tariffs, all, back) {
   const pg = pageOf(p); let slug = p.slug || slugify(p.title);
+  const tl = tariffs.map((t) => ({ ...t })); // рабочая копия: цены и названия правятся прямо здесь
   const st = { tariff: 0, region: 'ru', mode: 'signup', preview: true, phone: false };
   const inp = (k, label, ph = '', hint = '') => `<label class="lbl">${label}</label><input class="input" data-k="${k}" value="${esc(pg[k])}" placeholder="${esc(ph)}">${hint ? `<div class="hint">${hint}</div>` : ''}`;
   const area = (k, label, ph, hint = '') => `<label class="lbl">${label}</label><textarea class="input" data-k="${k}" rows="5" placeholder="${esc(ph)}">${esc((pg[k] || []).join('\n'))}</textarea>${hint ? `<div class="hint">${hint}</div>` : ''}`;
@@ -529,12 +531,18 @@ function pageBuilder(box, p, courses, tariffs, all, back) {
       ${inp('eyebrow', 'Надзаголовок', 'Вступление в клуб')}${inp('title', 'Заголовок', 'Создай аккаунт и вступай в клуб')}${inp('subtitle', 'Подзаголовок', 'Через пару минут после оплаты откроются все уроки')}
       ${inp('button_text', 'Текст кнопки', 'Перейти к оплате', 'Цена подставится сама: «Перейти к оплате · 2 990 ₽».')}
       ${chk('ask_name', 'Спрашивать имя')}${chk('ask_telegram', 'Спрашивать ник в Telegram')}${chk('ask_instagram', 'Спрашивать ник в Instagram')}${chk('vpn_note', 'Подсказка «выключи VPN на время оплаты»')}
+      <h4>Цены</h4>
+      ${tl.length ? tl.map((t) => `<div class="pb-tar"><input class="input" data-tt="${t.id}" value="${esc(t.title)}" placeholder="Название тарифа">
+        <div class="pb-price"><input class="input" type="number" min="0" step="1" data-tp="${t.id}" value="${t.price ?? ''}"><span>${t.currency === 'USD' ? '$' : t.currency === 'EUR' ? '€' : '₽'}</span></div>
+        <button type="button" class="btn ghost sm" data-tset="${t.id}" title="Срок, касса, ссылка на оплату">⚙</button></div>`).join('')
+        : '<div class="hint">Тарифов нет. Добавь их в карточке продукта.</div>'}
+      <div class="hint">Цена и название меняются сразу на странице. Срок, касса и ссылка на оплату – кнопка ⚙. У подписки Prodamus поменяй цену и в самой подписке в Prodamus, иначе касса спишет старую сумму.</div>
       <h4>Справа – карточка</h4>
       ${inp('card_label', 'Подпись над ценой', 'Подписка на клуб')}
       ${area('features', 'Что входит – по пункту на строку', 'Блоки уроков: ИИ, Instagram, деньги с блога\nТесты после уроков\nЗакрытый чат', 'Пусто – покажем список курсов продукта.')}
       ${area('badges', 'Плашки внизу – по одной на строку', 'Отменить можно в любой день\nОплата из любой страны')}
-      <label class="lbl">Картинка (скриншот платформы, обложка)</label>
-      <div class="row" style="gap:6px"><input class="input" data-k="image_url" value="${esc(pg.image_url)}" placeholder="https://… или загрузи файл"><label class="btn ghost sm" style="cursor:pointer">Загрузить<input type="file" id="pbimg" accept="image/*" hidden></label></div>
+      <label class="lbl">Обложка: картинка или гифка «как выглядит внутри» (16:10, до 15 МБ)</label>
+      <div class="row" style="gap:6px"><input class="input" data-k="image_url" value="${esc(pg.image_url)}" placeholder="https://… или загрузи файл"><label class="btn ghost sm" style="cursor:pointer">Загрузить<input type="file" id="pbimg" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label></div>
       <h4>Откуда оплачивают</h4>
       <div class="hint" style="margin:0 0 4px">Выбор «Из России / Из другой страны» появится сам, если у продукта есть тарифы для России и для зарубежа (поле «Для кого» в тарифе). Каждый тариф – со своей кассой: Prodamus или GetCourse.</div>
       ${inp('ru_label', 'Кнопка России')}${inp('ru_note', 'Подпись под ней')}${inp('world_label', 'Кнопка зарубежа')}${inp('world_note', 'Подпись под ней')}${inp('world_hint', 'Подсказка при выборе зарубежа')}
@@ -552,7 +560,7 @@ function pageBuilder(box, p, courses, tariffs, all, back) {
   };
   const prev = box.querySelector('#pbprev');
   const draw = () => {
-    const data = { ...p, slug, page: read(), tariffs, courses: courses.map((c) => c.title) };
+    const data = { ...p, slug, page: read(), tariffs: tl.filter((t) => t.title), courses: courses.map((c) => c.title) };
     prev.innerHTML = `<div style="max-width:${st.phone ? '390px' : 'none'};margin:auto">${joinHtml(data, st)}</div>`;
     prev.querySelectorAll('[data-tariff]').forEach((b) => b.onclick = () => { st.tariff = +b.dataset.tariff; draw(); });
     prev.querySelectorAll('[data-region]').forEach((b) => b.onclick = () => { st.region = b.dataset.region; st.tariff = 0; draw(); });
@@ -560,13 +568,19 @@ function pageBuilder(box, p, courses, tariffs, all, back) {
     prev.querySelector('form').onsubmit = (e) => { e.preventDefault(); toast('Это превью – на настоящей странице кнопка ведёт на оплату'); };
     prev.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
   };
-  let tm; box.querySelector('.pb-form').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(draw, 150); });
+  let tm; box.querySelector('.pb-form').addEventListener('input', (e) => {
+    const t = tl.find((x) => x.id === (e.target.dataset.tt || e.target.dataset.tp));
+    if (t && e.target.dataset.tt) t.title = e.target.value.trim();
+    if (t && e.target.dataset.tp) t.price = Math.max(0, Math.round(+e.target.value || 0));
+    clearTimeout(tm); tm = setTimeout(draw, 150);
+  });
+  box.querySelectorAll('[data-tset]').forEach((b) => b.onclick = () => tariffModal(tariffs.find((t) => t.id === b.dataset.tset), p.id, back));
   box.querySelector('#pbslug').addEventListener('input', (e) => { slug = e.target.value.trim().toLowerCase(); });
   box.querySelector('#pbphone').onclick = (e) => { st.phone = !st.phone; e.target.textContent = st.phone ? 'Компьютер' : 'Телефон'; draw(); };
   box.querySelector('#pbback').onclick = back;
   box.querySelector('#pbimg').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    if (f.size > 5 * 1024 * 1024) return toast('Картинка больше 5 МБ – сожми её');
+    if (f.size > 15 * 1024 * 1024) return toast('Файл больше 15 МБ – сожми его');
     const path = `${p.id}/${Date.now()}-${f.name.replace(/[^\w.-]+/g, '_')}`;
     toast('Загружаю…');
     const { error } = await sb.storage.from('page-images').upload(path, f, { contentType: f.type, upsert: false });
@@ -577,8 +591,15 @@ function pageBuilder(box, p, courses, tariffs, all, back) {
     if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(slug)) return toast('Адрес: латиница, цифры и дефис, от 2 символов');
     if (all.some((x) => x.id !== p.id && (x.slug || '').toLowerCase() === slug)) return toast('Такой адрес уже занят другим продуктом');
     const page = read(); for (const k of Object.keys(page)) if (!(k in PAGE_DEFAULTS)) delete page[k];
+    const changed = tl.filter((t) => { const o = tariffs.find((x) => x.id === t.id); return o && (o.title !== t.title || +o.price !== +t.price); });
+    if (changed.some((t) => !t.title)) return toast('У тарифа пустое название');
     const { error } = await sb.from('products').update({ slug, page }).eq('id', p.id);
     if (error) return toast('Ошибка: ' + error.message);
+    for (const t of changed) {
+      const { error: te } = await sb.from('tariffs').update({ title: t.title, price: t.price }).eq('id', t.id);
+      if (te) return toast('Тариф «' + t.title + '»: ' + te.message);
+      const o = tariffs.find((x) => x.id === t.id); o.title = t.title; o.price = t.price;
+    }
     p.slug = slug; p.page = page; toast('Страница сохранена');
   };
   draw();
@@ -691,4 +712,62 @@ async function feedbackTab(box) {
     });
   };
   render();
+}
+
+// ── команда: админы и приглашения по Telegram-нику ──
+const INV_ST = { pending: ['ждёт ответа', 'var(--muted)'], accepted: ['принял, ждём входа на сайт', 'var(--ok)'], done: ['стал админом', 'var(--ok)'],
+  declined: ['отказался', 'var(--danger)'], revoked: ['отозвано', 'var(--muted)'], expired: ['истекло', 'var(--muted)'] };
+const LOG_T = { invite_created: 'пригласил', invite_revoked: 'отозвал приглашение', invite_declined: 'отказ от приглашения', admin_granted: 'выдал права', admin_removed: 'снял права' };
+async function teamTab(box) {
+  box.innerHTML = '<div class="muted">Загрузка…</div>';
+  const { data: t, error } = await sb.rpc('team_list');
+  if (error) { box.innerHTML = `<div class="empty-state">${esc(error.message)}</div>`; return; }
+  const dt = (v) => new Date(v).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  box.innerHTML = `
+    ${t.can_manage ? `<div class="card"><h3>Пригласить администратора</h3>
+      <p class="muted">Впиши ник в Telegram. Если человек уже заходил на платформу через Telegram, бот сам пришлёт ему приглашение. Если нет – появится ссылка: перешли её ему. Ссылка работает только для этого ника, 3 дня и один раз. Права появятся после того, как он нажмёт «Принять» в боте.</p>
+      <div class="row" style="gap:10px;flex-wrap:wrap"><input class="input" id="tnick" placeholder="@nickname" style="max-width:280px" autocomplete="off"><button class="btn" id="tinv">Пригласить</button></div>
+      <div id="tres" style="margin-top:14px"></div></div>` : '<div class="card"><p class="muted">Приглашать и снимать администраторов может только владелец платформы.</p></div>'}
+    <div class="card"><h3>Администраторы · ${t.admins.length}</h3>
+      <table class="table"><tr><th>Кто</th><th>Telegram</th><th>Роль</th><th></th></tr>
+      ${t.admins.map((a) => `<tr><td><b>${esc(a.name || '–')}</b>${a.id === t.me ? ' <span class="muted">(ты)</span>' : ''}<div class="muted" style="font-size:12px">${esc(a.email || '')}</div></td>
+        <td>${a.tg ? `<a href="https://t.me/${esc(a.tg)}" target="_blank" rel="noopener">@${esc(a.tg)}</a>` : '<span class="muted">–</span>'}</td>
+        <td>${a.owner ? '<span class="tag">владелец</span>' : 'админ'}</td>
+        <td>${t.can_manage && !a.owner ? `<button class="linkbtn" data-rm="${a.id}" style="color:var(--danger)">Снять права</button>` : ''}</td></tr>`).join('')}</table></div>
+    ${t.can_manage ? `<div class="card"><h3>Приглашения</h3>
+      ${t.invites.length ? `<table class="table"><tr><th>Ник</th><th>Статус</th><th>Отправлено</th><th></th></tr>
+      ${t.invites.map((i) => { const [txt, col] = INV_ST[i.status] || [i.status, 'var(--muted)']; return `<tr><td><b>@${esc(i.tg)}</b>${i.accepted_name ? `<div class="muted" style="font-size:12px">${esc(i.accepted_name)}</div>` : ''}</td>
+        <td><span style="color:${col}">${txt}</span></td><td class="muted" style="font-size:13px">${dt(i.created_at)}${i.sent ? ' · бот прислал сам' : ' · по ссылке'}</td>
+        <td>${['pending', 'accepted'].includes(i.status) ? `<button class="linkbtn" data-rv="${i.id}">Отозвать</button>` : ''}</td></tr>`; }).join('')}</table>` : '<p class="muted">Приглашений пока не было.</p>'}</div>
+    ${t.log.length ? `<div class="card"><h3>Журнал</h3>${t.log.map((l) => `<div style="font-size:14px;padding:4px 0"><span class="muted">${dt(l.at)}</span> · ${esc(l.actor || 'бот')} – ${LOG_T[l.action] || esc(l.action)} ${esc(l.target || '')}</div>`).join('')}</div>` : ''}` : ''}`;
+  const res = box.querySelector('#tres');
+  box.querySelector('#tinv')?.addEventListener('click', async (e) => {
+    const nick = box.querySelector('#tnick').value.trim();
+    if (!nick) return toast('Впиши ник');
+    e.target.disabled = true;
+    try {
+      const r = await callFn('tg-auth', { action: 'team_invite', nick });
+      if (r.error) throw new Error(r.message || r.error);
+      const share = 'https://t.me/share/url?url=' + encodeURIComponent(r.link) + '&text=' + encodeURIComponent('Приглашаю тебя в администраторы платформы ' + CONFIG.name + ' – открой ссылку и нажми «Принять»');
+      res.innerHTML = r.sent
+        ? `<div style="color:var(--ok)">✓ Бот отправил приглашение @${esc(r.nick)}. Права появятся, когда он нажмёт «Принять».</div>
+           <p class="muted" style="margin-top:8px">Если сообщение не дошло – перешли ссылку: <code style="word-break:break-all">${esc(r.link)}</code></p>`
+        : `<div>Бот не может написать @${esc(r.nick)} первым – он ещё не заходил через Telegram. Перешли ему ссылку:</div>
+           <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><input class="input" readonly value="${esc(r.link)}" style="max-width:420px" id="tlink">
+           <button class="btn" id="tcopy">Копировать</button><a class="btn ghost" href="${esc(share)}" target="_blank" rel="noopener">Отправить в Telegram</a></div>`;
+      res.querySelector('#tcopy')?.addEventListener('click', () => { navigator.clipboard.writeText(r.link).then(() => toast('Ссылка скопирована')); });
+      box.querySelector('#tnick').value = '';
+      setTimeout(() => teamTab(box).then(() => { const n = box.querySelector('#tres'); if (n) n.replaceWith(res); }), 50);
+    } catch (err) { toast(err.message); }
+    e.target.disabled = false;
+  });
+  box.querySelectorAll('[data-rv]').forEach((b) => b.onclick = async () => {
+    const { error } = await sb.rpc('team_revoke_invite', { p_id: b.dataset.rv });
+    if (error) return toast(error.message); toast('Приглашение отозвано'); teamTab(box);
+  });
+  box.querySelectorAll('[data-rm]').forEach((b) => b.onclick = async () => {
+    if (!confirm('Снять права администратора? Человек сразу потеряет доступ к админке.')) return;
+    const { error } = await sb.rpc('team_remove_admin', { p_user: b.dataset.rm });
+    if (error) return toast(error.message); toast('Права сняты'); teamTab(box);
+  });
 }

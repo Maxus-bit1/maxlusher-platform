@@ -207,3 +207,89 @@ button:active,.primary:active,.secondary:active,.library-bar>a:active,.side nav 
 .bill-box>*{margin-top:0!important;margin-bottom:0!important}
 .bill-box .nx-act,.bill-box .pm-add{margin-top:auto!important;align-self:flex-start}
 .bill-prod>h3,.bill-prod h3{font-size:var(--ty2)!important;font-weight:600!important;letter-spacing:-.02em}
+
+/* ── страница покупки #/join – раскладка по образцу ФАЗЫ (18.12.2026) ──
+   шапка и обе карточки в одной сетке 1152px, карточки одного вида, плитки-флаги, цена с периодом в строку */
+.auth.join{padding:0 24px 56px;display:block}
+.auth.join>header{max-width:1152px;margin:0 auto;height:auto;padding:22px 0 20px;display:flex;align-items:center;justify-content:space-between}
+.join main.j-grid{max-width:1152px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:24px;align-items:start}
+.join main:not(.j-grid){max-width:560px;margin:0 auto}
+.join .auth-card,.join .j-card{padding:36px;border-radius:var(--r-card)!important;background:var(--card)}
+.join .j-card{position:sticky;top:20px}
+.join .eyebrow{display:flex;align-items:center;gap:12px;font:500 11.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-text,var(--accent));margin:0 0 18px}
+.join .eyebrow::after{content:"";width:44px;height:1px;background:currentColor;opacity:.5}
+.join h1{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1.08;margin:0 0 12px;text-wrap:balance}
+.join .auth-intro{font-size:16px;color:var(--dim);margin:0 0 22px}
+.join .auth-field{margin-top:14px}.join .auth-field label{margin:0 0 7px;display:block}
+.join .auth-field>div{height:54px;border-radius:var(--r-in);background:var(--tile)}
+.join .j-label{font-size:13.5px;color:var(--dim);margin:24px 0 10px}
+.join .j-opts{gap:10px}.join .j-opts.two{grid-template-columns:1fr 1fr}
+.join .j-opt{padding:16px 44px 16px 16px;min-height:72px;align-content:center;box-shadow:none;transition:background .15s,box-shadow .15s}
+.join .j-opt.on{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.join .j-opt i{top:50%;right:16px;transform:translateY(-50%);width:20px;height:20px;border:1.5px solid var(--line2);background:var(--card)}
+.join .j-opt.on i{border:6px solid var(--accent)}
+.join .j-opt b{font-size:16px;font-weight:600;line-height:1.25}.join .j-opt small{font-size:13px;line-height:1.35}
+.join .j-reg{display:flex;align-items:center;gap:14px}
+.join .j-flag{flex:none;width:44px;height:44px;border-radius:14px;background:var(--card);display:grid;place-items:center;font-size:22px;line-height:1}
+.join .j-opt.on .j-flag{background:var(--tile)}
+.join .j-ot{display:grid;gap:3px;min-width:0}
+.join .j-hint{font-size:13.5px;margin:14px 0 0}
+.join .j-me,.join .j-note{border:0;background:var(--tile);border-radius:var(--r-in);padding:14px 16px;margin:0 0 10px}
+.join .auth-go{width:100%;height:56px;margin-top:18px;font-size:16px;font-weight:600}
+.join .j-legal{margin-top:16px}
+/* «Уже есть аккаунт? Войти · Войти через Telegram» – одна линия, ровное подчёркивание без иконки */
+.join .j-swap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;margin-top:20px;font-size:14.5px;line-height:1.4}
+.join .j-swap button{border:0!important;height:auto;padding:0;line-height:1.4;font-size:14.5px;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.join .j-swap button>span,.join .j-swap button[data-jm]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:var(--line2)}
+.join .j-swap button:hover>span,.join .j-swap button[data-jm]:hover{color:var(--accent);text-decoration-color:currentColor}
+.join .j-swap .j-tg svg{width:15px;height:15px;color:#2aabee;flex:none}
+.join .j-dot{color:var(--line2)}
+/* карточка цены */
+.join .j-card .eyebrow{margin-bottom:16px}
+.join .j-pricebox{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.join .j-price{font-size:52px;font-weight:600;letter-spacing:-.035em;line-height:1;margin:0}
+.join .j-per{font-size:16px;color:var(--dim);margin:0}
+.join .j-img{border:0;border-radius:var(--r-tile);margin:24px 0 0}
+.join .j-feat{margin:26px 0 0;gap:14px}
+.join .j-feat li{font-size:15.5px;align-items:center;gap:14px}
+.join .j-feat li span{width:30px;height:30px;border-radius:10px;background:var(--tile);color:var(--accent)}
+.join .j-feat li span svg{width:14px}
+.join .j-badges{margin-top:26px}
+.join .j-badges span{background:var(--tile);border:0;color:var(--dim);font-size:13px;padding:8px 14px}
+@media(max-width:900px){
+  .join main.j-grid{grid-template-columns:minmax(0,1fr);max-width:600px}
+  .join .j-card{position:static}
+  .join h1{font-size:32px}
+}
+@media(max-width:599px){
+  .auth.join{padding:0 12px 32px}
+  .join .auth-card,.join .j-card{padding:24px 20px}
+  .join .j-opts.two,.join .j-two{grid-template-columns:1fr}
+  .join h1{font-size:28px}.join .j-price{font-size:42px}
+}
+/* место под скриншот/гифку платформы на странице покупки (пока заглушка, картинка – поле «Картинка» в конструкторе) */
+.join .j-shot{position:relative;margin:24px 0 0;border-radius:var(--r-tile);overflow:hidden;background:#16161a;aspect-ratio:16/10;box-shadow:inset 0 0 0 1px #ffffff14}
+.join .j-shot>img{display:block;width:100%;height:100%;object-fit:cover}
+.join .j-shot-tag{position:absolute;left:12px;top:12px;z-index:2;display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#0b0b0cd9;backdrop-filter:blur(6px);color:#fff;font:500 10.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.join .j-shot-tag i{width:7px;height:7px;border-radius:50%;background:#34c759;box-shadow:0 0 8px #34c759}
+.join .j-shot-ph{position:absolute;inset:0;display:grid;grid-template-columns:22% 1fr;gap:8px;padding:48px 12px 12px}
+.join .j-shot-ph b{display:block;border-radius:6px;background:#ffffff12}
+.join .ph-side{display:grid;align-content:start;gap:6px;background:#ffffff08;border-radius:10px;padding:8px}
+.join .ph-side b{height:10px}.join .ph-side b.on{background:#294cae80}
+.join .ph-main{display:grid;grid-template-rows:1fr auto auto;gap:8px}
+.join .ph-hero{border-radius:10px;background:linear-gradient(120deg,#ffffff10,#ffffff06)}
+.join .ph-row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.join .ph-row b{height:34px}
+.join .ph-note{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:999px;background:#0b0b0ccc;color:#ffffffb3;font-size:12.5px;white-space:nowrap}
+.join .j-price{font-family:var(--font)!important;font-weight:700;font-variant-numeric:normal;letter-spacing:-.04em}
+.join .j-feat{gap:0}
+.join .j-feat li{padding:13px 0;border-top:1px solid var(--line)}.join .j-feat li:first-child{border-top:0;padding-top:4px}
+.join .j-opt .j-ot small{white-space:normal}
+/* превью в конструкторе: та же раскладка, но в одну-две узкие колонки */
+.pb-prev .auth.join{padding:0 16px 24px}
+.pb-prev .join main.j-grid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:14px}
+.pb-prev .join .auth-card,.pb-prev .join .j-card{padding:24px}
+.pb-prev .join h1{font-size:30px}
+@container (max-width:760px){.pb-prev .join main.j-grid{grid-template-columns:minmax(0,1fr)!important}.pb-prev .join .j-card{position:static}.pb-prev .join .j-opts.two{grid-template-columns:1fr}}
+/* телефон и узкое окно: сначала продукт (цена, что входит), под ним – создание аккаунта и оплата */
+@media(max-width:900px){.join main.j-grid>.j-card{order:-1}}
+@container (max-width:760px){.pb-prev .join main.j-grid>.j-card{order:-1}}

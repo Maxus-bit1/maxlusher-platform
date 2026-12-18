@@ -1,5 +1,5 @@
 import { createClient } from './vendor/supabase-js-2.49.4.js'; // своя копия: без зависимости от чужого CDN
-import { CONFIG } from './config.js?v=1797620118';
+import { CONFIG } from './config.js?v=1797621213';
 
 export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 const $app = document.getElementById('app');
@@ -187,7 +187,7 @@ export const httpsUrl = (u) => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ?
 // круглое фото: загруженное (только https) или инициалы
 const photo = () => { const u = httpsUrl(S.profile?.avatar_url); return `<span class="side-photo">${u ? `<img src="${esc(u)}" alt="">` : esc(initials())}</span>`; };
 function shell(active, inner) {
-  const nav = [['#/', 'home', 'Уроки'], ['#/chats', 'send', 'Мои чаты и каналы', 'Мои чаты'], ['#/saved', 'mark', 'Сохранённые'], ['#/partner', 'gift', 'Реферальная программа']];
+  const nav = [['#/', 'home', 'Главная страница', 'Главная'], ['#/chats', 'send', 'Мои чаты и каналы', 'Мои чаты'], ['#/saved', 'mark', 'Сохранённые'], ['#/partner', 'gift', 'Реферальная программа']];
   if (isAdmin()) nav.push(['#/admin', 'gear', 'Админка']);
   const all = S.courses.flatMap((c) => lessonsOf(c.id)); const done = all.filter((l) => isDone(l.id)).length;
   const pct = all.length ? Math.round(done / all.length * 100) : 0;
@@ -362,7 +362,7 @@ function viewCourse(id) {
   if (!c) return notFound();
   const ls = lessonsOf(id); const p = courseProgress(id);
   const next = ls.find((l) => !isDone(l.id)) || ls[0]; const m = ls.reduce((s, l) => s + (l.duration_min || 0), 0);
-  $app.innerHTML = shell('#/', `<div class="crumbs"><a href="#/">Уроки</a><span>/</span>${esc(c.title)}</div>
+  $app.innerHTML = shell('#/', `<div class="crumbs"><a href="#/">Главная</a><span>/</span>${esc(c.title)}</div>
     <section class="course">${collage(c)}
       <div class="course-meta"><div class="course-kicker">Плейлист · ${ls.length} ${plural(ls.length, 'урок', 'урока', 'уроков')}${m ? ' · ' + mins(m) : ''}</div>
         <h1>${esc(c.title)}</h1><p>${esc(c.subtitle || '')}</p>
@@ -965,7 +965,7 @@ async function route() {
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const params = new URLSearchParams(qs || ''); const parts = path.split('/').filter(Boolean);
   // страница вступления открыта всем, в том числе без входа
-  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797620118'); return m.viewJoin($app, parts[1], params); }
+  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797621213'); return m.viewJoin($app, parts[1], params); }
   document.title = CONFIG.name;
   if (!S.session) return viewAuth();
   if (!S.loaded) return;
@@ -978,10 +978,10 @@ async function route() {
     if (parts[0] === 'saved') return viewSaved();
     if (parts[0] === 'chats') return viewChats();
     if (parts[0] === 'profile') return await viewProfile(parts[1]);
-    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797620118'); return m.viewBilling({ $app, shell }); }
-    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797620118'); return m.viewPartner({ $app, shell }); }
+    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797621213'); return m.viewBilling({ $app, shell }); }
+    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797621213'); return m.viewPartner({ $app, shell }); }
     if (parts[0] === 'pay') return await viewPay(params, parts[1]);
-    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797620118'); return m.viewAdmin({ $app, shell, parts, params }); }
+    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797621213'); return m.viewAdmin({ $app, shell, parts, params }); }
     notFound();
   } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>`); }
 }
