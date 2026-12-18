@@ -12,7 +12,7 @@ export const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; retu
 export function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2400); }
 const fmtDate = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 
-const MODE_BTN = '<button type="button" class="mode-tg" data-act="mode" aria-label="Светлая или тёмная тема"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span class="m-s">Как в системе</span><span class="m-l">Светлая</span><span class="m-d">Тёмная</span></button>';
+const MODE_BTN = '<div class="mode-seg" role="radiogroup" aria-label="Оформление"><button type="button" role="radio" data-mode-set="light">Светлая</button><button type="button" role="radio" data-mode-set="dark">Тёмная</button><button type="button" role="radio" data-mode-set="system">Как в системе</button></div>';
 const I = {
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
@@ -208,7 +208,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-act="stopview"]')) return stopViewAs();
   if (e.target.closest('[data-act="reload"]')) return location.reload();
   if (e.target.closest('[data-act="logout"]')) { await sb.auth.signOut(); location.hash = '#/'; }
-  if (e.target.closest('[data-act="mode"]')) return window.nextMode && window.nextMode();
+  { const ms = e.target.closest('[data-mode-set]'); if (ms) return window.setMode && window.setMode(ms.dataset.modeSet); }
   if (e.target.closest('[data-act="announce"]')) { if (CONFIG.supportTelegram) window.open(CONFIG.supportTelegram, '_blank', 'noopener'); else toast('Анонсов пока нет. Здесь будут ссылки на ближайшие эфиры в Telegram.'); }
 });
 

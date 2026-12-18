@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@200..900&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=1797614853">
+  <link rel="stylesheet" href="styles.css?v=1797615476">
   <!-- cabinet.js/admin.js/join.js импортируют './app.js': без карты app.js?v=… и app.js – два разных модуля (двойной запуск, разный S).
        Карта собирается из версии styles.css: опубликовать.sh переписывает ?v у styles.css и у src app.js одним и тем же $V,
        поэтому карта и главный скрипт всегда совпадают. Вручную держать ?v у styles.css и app.js одинаковым. -->
@@ -36,6 +36,11 @@
         var dark = p === 'dark' || (p === 'system' && mq && mq.matches);
         document.documentElement.dataset.pref = p;
         document.documentElement.dataset.mode = dark ? 'dark' : 'light';
+        document.querySelectorAll('[data-mode-set]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.modeSet === p)); });
+      };
+      window.setMode = function (n) {
+        try { localStorage.setItem('lusher-mode', n); } catch (e) {}
+        applyMode();
       };
       window.nextMode = function () {
         var order = ['system', 'light', 'dark'], cur = document.documentElement.dataset.pref || 'system';
@@ -51,8 +56,8 @@
   <script>
     window.THEMES = [['faza', 'Тёмная'], ['family', 'Family Office'], ['soft', 'Мягкая'], ['base', 'База'], ['air', 'Воздух'], ['mono', 'Моно'], ['paper', 'Бумага'], ['dash', 'Панель'], ['glass', 'Стекло']];
     (function () {
-      // основная тема – Family Office (с 18.12); старая тёмная – ?theme=faza; концепты можно открыть по адресу ?theme=paper | dash | glass
-      var t = new URLSearchParams(location.search).get('theme') || 'family';
+      // основная тема – «Мягкая» (с 18.12, поверх Family Office); Family Office – ?theme=family; старая тёмная – ?theme=faza; концепты можно открыть по адресу ?theme=paper | dash | glass
+      var t = new URLSearchParams(location.search).get('theme') || 'soft';
       document.documentElement.dataset.theme = t;
       var tv = (document.querySelector('link[href^="styles.css"]') || {}).getAttribute ? (document.querySelector('link[href^="styles.css"]').getAttribute('href').split('?')[1] || '') : '';
       window.THEME_V = tv ? '?' + tv : '';
@@ -80,6 +85,6 @@
       label();
     })();
   </script>
-  <script type="module" src="app.js?v=1797614853"></script>
+  <script type="module" src="app.js?v=1797615476"></script>
 </body>
 </html>
