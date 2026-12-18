@@ -385,3 +385,16 @@ button:active,.primary:active,.secondary:active,.library-bar>a:active,.side nav 
 .lesson-page .lp-back svg{width:36px;height:36px;padding:9px;border-radius:50%;background:var(--tile);flex:none}
 .lesson-page .lp-back span{display:grid;line-height:1.2;font-weight:600;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lesson-page .lp-back small{font-weight:400;font-size:12px;color:var(--dim)}
+@media(max-width:767px){.lesson-main{display:flex!important;flex-direction:column;align-items:stretch}.lesson-main>*{min-width:0}.lesson-main>.lesson-panel.desc{order:-1;margin:0 0 12px}}
+/* блок «Описание» в уроке – светло-серый, как неактивная кнопка «Предыдущий» */
+.lesson-page .lesson-panel.desc{background:color-mix(in srgb,var(--card) 38%,var(--bg))!important;box-shadow:none!important}
+/* урок на телефоне: один шаг 12px между всеми блоками */
+@media(max-width:767px){
+  .lesson-page>header{margin:0 0 12px}
+  .lesson-main,.lesson-right{display:flex!important;flex-direction:column;gap:12px}
+  .lesson-main>*,.lesson-right>*{margin:0!important}
+  .lesson-right{margin-top:12px!important}
+  .lesson-main>.lesson-title{padding-top:4px}
+  .lesson-page .lp-back span{font-size:14px}
+}
+#quiz:empty{display:none}

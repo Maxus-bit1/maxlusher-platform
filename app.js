@@ -1,5 +1,5 @@
 import { createClient } from './vendor/supabase-js-2.49.4.js'; // своя копия: без зависимости от чужого CDN
-import { CONFIG } from './config.js?v=1797624000';
+import { CONFIG } from './config.js?v=1797624206';
 
 export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 const $app = document.getElementById('app');
@@ -225,7 +225,7 @@ const mins = (m) => m ? (m >= 60 ? `${Math.floor(m / 60)} ч ${m % 60} мин` :
 // ── вход ────────────────────────────────────────────────
 function viewAuth(mode = 'in', msg = '') {
   const titles = { in: ['Вход', 'С возвращением', 'Войди, чтобы продолжить обучение с того места, где остановился.'],
-    up: ['Регистрация', 'Создай аккаунт', 'Уроки, тесты и прогресс – в одном месте.'],
+    up: ['Регистрация', 'Создай аккаунт', 'Уроки и прогресс – в одном месте.'],
     reset: ['Восстановление', 'Забыли пароль?', 'Пришлём ссылку для смены пароля на почту.'],
     newpass: ['Новый пароль', 'Придумай пароль', 'От 6 символов.'] }[mode];
   const mail = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
@@ -436,7 +436,7 @@ async function viewLesson(id, params) {
       <div class="lesson-arrows">${prev ? `<a href="#/lesson/${prev.id}">← Предыдущий</a>` : '<span>← Предыдущий</span>'}${next ? `<a href="#/lesson/${next.id}">Следующий →</a>` : '<span>Следующий →</span>'}</div>
       <div class="lesson-title"><div><small>Урок ${idx + 1}${l.duration_min ? ' · ' + l.duration_min + ' мин' : ''}</small><h1>${esc(l.title)}</h1></div>
         <button id="bm" class="${bm ? 'on' : ''}">${bm ? I.markOn : I.mark}<span>${bm ? 'Сохранено' : 'Сохранить'}</span></button></div>
-      ${content ? `<div class="lesson-actions">${isDone(id) ? '<span class="done-chip">✓ Урок пройден</span>' : '<button class="secondary" id="done">Отметить пройденным</button>'}${quiz.length ? `<button class="primary" id="qstart">Пройти тест · ${quiz.length} ${plural(quiz.length, 'вопрос', 'вопроса', 'вопросов')}</button>` : ''}</div>` : ''}
+      ${content ? `<div class="lesson-actions">${isDone(id) ? '<span class="done-chip">✓ Урок пройден</span>' : '<button class="secondary" id="done">Отметить пройденным</button>'}</div>` : ''}
       <div id="quiz"></div>
       <div class="lesson-panel files files-main"><h4>${I.file}Материалы урока<span>${mats.length}</span></h4><p>${mats.length ? 'Файлы, шаблоны и ссылки к этому уроку.' : 'К этому уроку пока нет файлов.'}</p><div class="files-grid">${mats.map((m, i) => m.path
         ? `<a href="#" data-dl="${i}"><b>${esc(fileExt(m.name))}</b><strong>${esc(m.title)}</strong><span>${fileSize(m.size)} · Скачать</span></a>`
@@ -965,7 +965,7 @@ async function route() {
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const params = new URLSearchParams(qs || ''); const parts = path.split('/').filter(Boolean);
   // страница вступления открыта всем, в том числе без входа
-  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797624000'); return m.viewJoin($app, parts[1], params); }
+  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797624206'); return m.viewJoin($app, parts[1], params); }
   document.title = CONFIG.name;
   if (!S.session) return viewAuth();
   if (!S.loaded) return;
@@ -978,10 +978,10 @@ async function route() {
     if (parts[0] === 'saved') return viewSaved();
     if (parts[0] === 'chats') return viewChats();
     if (parts[0] === 'profile') return await viewProfile(parts[1]);
-    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797624000'); return m.viewBilling({ $app, shell }); }
-    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797624000'); return m.viewPartner({ $app, shell }); }
+    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797624206'); return m.viewBilling({ $app, shell }); }
+    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797624206'); return m.viewPartner({ $app, shell }); }
     if (parts[0] === 'pay') return await viewPay(params, parts[1]);
-    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797624000'); return m.viewAdmin({ $app, shell, parts, params }); }
+    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797624206'); return m.viewAdmin({ $app, shell, parts, params }); }
     notFound();
   } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>`); }
 }
