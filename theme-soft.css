@@ -171,37 +171,6 @@ h1.page,.pf-main h1,.lesson-title h1,.course-meta h1{font-weight:600;letter-spac
 .acc-ctl .acc-ico{color:var(--orange-ink)}
 .acc-ctl .timer,.acc-ctl .acc-left b{color:var(--orange-ink)}
 
-/* ══════════ Liquid Glass (в духе Apple): стекло, блик, «жидкие» пружинные анимации ══════════ */
-:root{--lg-spring:cubic-bezier(.34,1.56,.64,1);--lg-ease:cubic-bezier(.2,.8,.2,1);
-  --lg-bg:rgba(255,255,255,.55);--lg-edge:rgba(255,255,255,.75);--lg-shade:rgba(0,0,0,.08)}
-:root[data-mode="dark"]{--lg-bg:rgba(40,40,44,.52);--lg-edge:rgba(255,255,255,.16);--lg-shade:rgba(0,0,0,.45)}
-/* стеклянные поверхности: боковая панель, нижний бар, планшетная шапка, переключатель темы */
-.side{background:var(--lg-bg)!important;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
-  box-shadow:inset 0 1px 0 var(--lg-edge),inset 0 0 0 1px color-mix(in srgb,var(--lg-edge) 45%,transparent),0 12px 40px var(--lg-shade)!important}
-.side::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12));mix-blend-mode:overlay}
-.mode-seg{-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:inset 0 1px 0 var(--lg-edge),inset 0 0 0 1px color-mix(in srgb,var(--lg-edge) 40%,transparent)}
-/* «капля» активного пункта: мягкое перетекание и блик */
-.side nav a,.mode-seg button,.primary,.secondary,.rx-more,.pf-menu a,.acc-card,.pf-refbanner,.rx-card,.new-card,.course-card{
-  transition:transform .45s var(--lg-spring),background-color .35s var(--lg-ease),color .25s var(--lg-ease),box-shadow .35s var(--lg-ease)}
-.side nav .chosen,.mode-seg button[aria-checked="true"]{position:relative;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.25),0 6px 18px rgba(0,0,0,.18)!important;animation:lg-drop .55s var(--lg-spring)}
-.side nav .chosen::before,.mode-seg button[aria-checked="true"]::before{content:"";position:absolute;inset:1px 1px 50% 1px;border-radius:999px 999px 40% 40%/999px 999px 14px 14px;
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none}
-@keyframes lg-drop{0%{transform:scale(.86,.92);filter:blur(1.5px)}55%{transform:scale(1.06,.97);filter:blur(0)}100%{transform:none}}
-/* нажатие – «продавливается» и пружинит обратно */
-.side nav a:active,.mode-seg button:active,.primary:active,.secondary:active,.rx-more:active{transform:scale(.94)}
-.rx-card:hover,.new-card:hover,.course-card:hover,.acc-card:hover,.pf-refbanner:hover{transform:translateY(-3px) scale(1.01)}
-.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.18),0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent)}
-/* блик-волна при наведении на кнопку */
-.primary{position:relative;overflow:hidden;isolation:isolate}
-.primary::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--lg-ease)}
-.primary:hover::after{transform:translateX(120%)}
-/* появление страниц: мягкое всплытие из стекла */
-.work>*{animation:lg-in .6s var(--lg-ease) both}
-.work>*:nth-child(2){animation-delay:.04s}.work>*:nth-child(3){animation-delay:.08s}.work>*:nth-child(4){animation-delay:.12s}.work>*:nth-child(n+5){animation-delay:.16s}
-@keyframes lg-in{from{opacity:0;transform:translateY(10px) scale(.985);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* телефон: нижняя плашка компактнее */
 @media(max-width:767px){
   .side{padding:5px!important;border-radius:26px!important}
