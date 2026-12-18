@@ -22,6 +22,7 @@ const I = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
   user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   lock: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.5 21.5l-4-8-8-4 19-7z"/></svg>',
   tg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3l-3.2 15.1c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.2 13 1.4 11.5c-1-.3-1-1 .2-1.5L20.6 2.7c.9-.3 1.6.2 1.3 1.6z"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>',
@@ -186,14 +187,14 @@ export const httpsUrl = (u) => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ?
 // круглое фото: загруженное (только https) или инициалы
 const photo = () => { const u = httpsUrl(S.profile?.avatar_url); return `<span class="side-photo">${u ? `<img src="${esc(u)}" alt="">` : esc(initials())}</span>`; };
 function shell(active, inner) {
-  const nav = [['#/', 'home', 'Уроки'], ['#/saved', 'mark', 'Сохранённые']];
+  const nav = [['#/', 'home', 'Уроки'], ['#/saved', 'mark', 'Сохранённые'], ['#/chats', 'send', 'Мои чаты и каналы'], ['#/partner', 'gift', 'Реферальная программа']];
   if (isAdmin()) nav.push(['#/admin', 'gear', 'Админка']);
   const all = S.courses.flatMap((c) => lessonsOf(c.id)); const done = all.filter((l) => isDone(l.id)).length;
   const pct = all.length ? Math.round(done / all.length * 100) : 0;
   const st = isAdmin() ? 'Администратор' : S.access ? 'Продуктов: ' + S.grants.length : 'Без доступа';
   return `<aside class="side">
       <a class="side-brand" href="#/"><i></i>${esc(CONFIG.name)}</a>
-      <nav>${nav.map(([h, i, t]) => `<a href="${h}" class="${active === h ? 'chosen' : ''}">${I[i]}<span>${t}</span></a>`).join('')}
+      <nav>${nav.map(([h, i, t]) => `<a href="${h}" class="${active === h ? 'chosen' : ''}${h === '#/partner' || h === '#/chats' ? ' nav-ref' : ''}">${I[i]}<span>${t}</span></a>`).join('')}
         <a href="#/profile" class="side-mobile-user ${active === '#/profile' ? 'chosen' : ''}">${photo()}</a></nav>
       <button class="announce" data-act="announce">${I.tg}<span>Эфиры / Анонсы</span></button>
       ${MODE_BTN}
@@ -574,6 +575,16 @@ function rightAnswer(q, a) {
 }
 
 // ── сохранённые и профиль ──────────────────────────────
+// «Мои чаты и каналы» – пока заглушка. Дальше: чаты по продуктам, к которым есть доступ, с учётом потока
+function viewChats() {
+  const items = isAdmin() ? S.products || [] : S.grants.map((g) => (S.products || []).find((p) => p.id === g.product_id)).filter(Boolean);
+  $app.innerHTML = shell('#/chats', `<div class="eyebrow">Сообщество</div><h1 class="page">Мои чаты и каналы</h1>
+    <section class="pf-card chats-soon"><i class="chats-ico">${I.send}</i>
+      <h3 class="pf-h">Скоро здесь появятся твои чаты</h3>
+      <p class="muted">Закрытые Telegram-чаты и каналы твоих продуктов и потоков. Ссылки откроются автоматически, как только у тебя есть доступ.</p>
+      ${items.length ? `<div class="chats-list">${items.map((p) => `<div class="chats-row"><span class="chats-av">${I.send}</span><span class="chats-t"><b>${esc(p.title)}</b><small>Чат потока – скоро</small></span><span class="chats-lock">🔒</span></div>`).join('')}</div>` : ''}
+    </section>`);
+}
 function viewSaved() {
   const ls = S.lessons.filter((l) => S.bookmarks.has(l.id));
   $app.innerHTML = shell('#/saved', `<div class="eyebrow">Закладки</div><h1 class="page">Сохранённые</h1><p class="salute">Уроки, к которым хочешь вернуться.</p>
@@ -598,7 +609,7 @@ const PROFILE_MENU = () => {
   const u = S.session.user;
   const m = [['#/profile/edit', 'Редактировать профиль'], ['#/profile/email', tgOnly() ? 'Привязать e-mail' : u.app_metadata?.email_unverified === true ? 'Подтвердить или изменить e-mail' : 'Изменить e-mail'],
     ['#/profile/password', 'Изменить пароль'], ['#/profile/rules', 'Правила сообщества'], ['#/profile/support', 'Служба заботы'], ['#/profile/faq', 'Вопрос-ответ'],
-    ['#/profile/report', 'Сообщить о нарушении'], ['#/profile/legal', 'Оферта и политики'], ['#/billing', 'Управление подпиской'], ['#/partner', 'Партнёрка']];
+    ['#/profile/report', 'Сообщить о нарушении'], ['#/profile/legal', 'Оферта и политики'], ['#/billing', 'Управление подпиской'], ['#/chats', 'Мои чаты и каналы'], ['#/partner', 'Реферальная программа']];
   if (isAdmin()) m.push(['#/admin', 'Админка']);
   return m;
 };
@@ -621,15 +632,39 @@ async function viewProfile(sub) {
       <div class="pf-ig">${ig ? `<small>Instagram</small><a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a><span>Скоро здесь появится рост подписчиков.</span>`
         : '<p>Укажи свой Instagram <a href="#/profile/edit">в профиле</a> – здесь появится рост подписчиков.</p>'}</div>
     </section>
+    <div class="pf-duo">
     ${accStrip()}
     <section class="pf-card pf-mode"><div><h3 class="pf-h">Оформление</h3><p class="muted">Светлая, тёмная или как настроено на устройстве</p></div>${MODE_BTN}</section>
-    <div class="pf-cols">
-      <section class="pf-card pf-ref" id="pf-ref"><h3 class="pf-h">Твоя реферальная ссылка</h3><div class="muted">Загрузка…</div></section>
-      <nav class="pf-card pf-menu">${PROFILE_MENU().map(([h, t]) => `<a href="${h}"><span>${esc(t)}</span><i>›</i></a>`).join('')}</nav>
     </div>
+    <section class="pf-card pf-refx" id="pf-ref"><div class="muted">Загрузка…</div></section>
+    <nav class="pf-card pf-menu">${PROFILE_MENU().map(([h, t]) => `<a href="${h}"><span>${esc(t)}</span><i>›</i></a>`).join('')}</nav>
     <button class="pf-card pf-logout" data-act="logout" type="button">Выйти из аккаунта</button>`);
   bindAvatar();
-  loadRefCard();
+  loadRefSection();
+}
+// раздел «Твоя реферальная ссылка» в профиле (по образцу ФАЗЫ): счётчик, ссылка, первый уровень наград
+const LINK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+async function loadRefSection() {
+  const box = document.getElementById('pf-ref'); if (!box) return;
+  const [m, rw] = await Promise.all([sb.rpc('my_partner'), sb.from('referral_rewards').select('*').eq('active', true).order('threshold').order('sort')]);
+  if (!document.body.contains(box)) return;
+  if (m.error || !m.data) { box.innerHTML = `<h3 class="pf-h">Твоя реферальная ссылка</h3><p class="muted">Не удалось загрузить. <a href="#/partner">Открыть программу ›</a></p>`; return; }
+  const d = m.data, cfg = d.settings || {}, invited = d.invited || 0, paid = d.paid_count || 0, rewards = rw.data || [];
+  const link = refLink(d.code, d.target_slug);
+  const money = !cfg.enabled ? '' : cfg.mode === 'fixed' ? `${rubs(cfg.fixed)} за каждого оплатившего` : `${esc(cfg.percent)}% с ${cfg.scope === 'first' ? 'первой оплаты' : 'каждой оплаты'} приведённых`;
+  const t1 = rewards.length ? rewards[0].threshold : 0, open = t1 && paid >= t1, list = rewards.filter((r) => r.threshold === t1);
+  const friends = (n) => n + ' ' + plural(n, 'друга', 'друзей', 'друзей');
+  const card = (r) => `<a class="rx-card" href="#/partner"><div class="rx-img">${r.image_url ? `<img src="${esc(r.image_url)}" alt="" loading="lazy">` : '<span>🎁</span>'}</div>
+    <div class="rx-body"><b>${esc(r.title)}</b><span class="rx-pill">${open ? (r.file_path ? '↓ Скачать' : r.manual ? 'Свяжемся с тобой' : 'Открыть') : 'За ' + friends(t1)}</span></div></a>`;
+  box.innerHTML = `<div class="rx-head"><i class="rx-ico">${LINK_SVG}</i><h3 class="pf-h">Твоя реферальная ссылка</h3><a class="rx-all" href="#/partner">Вся программа ›</a></div>
+    <div class="rx-count"><b>${invited}</b><span>${plural(invited, 'человек', 'человека', 'человек')} по ссылке${paid ? ` · ${paid} ${plural(paid, 'оплатил', 'оплатили', 'оплатили')}` : ''}</span>${money ? `<em class="rx-money">💸 ${money}</em>` : ''}</div>
+    <div class="rx-link"><div class="rx-input">${LINK_SVG}<span>${esc(link.replace(/^https?:\/\//, ''))}</span></div><button class="primary" id="rx-copy" type="button">Скопировать</button></div>
+    ${t1 ? `<div class="rx-tier"><div class="rx-tier-h"><span class="rx-num">${t1}</span><b>За ${t1 === 1 ? 'одного приведённого' : t1 + ' ' + plural(t1, 'приведённого', 'приведённых', 'приведённых')}</b>
+      <span class="rx-need">${open ? '✓ открыто' : '🔒 нужно ещё ' + (t1 - paid) + ' ' + plural(t1 - paid, 'человек', 'человека', 'человек')}</span></div>
+      <div class="rx-grid">${list.map(card).join('')}</div>
+      <a class="rx-more" href="#/partner">${rewards.length > list.length ? `Подробнее о ${rewards.length} ${plural(rewards.length, 'награде', 'наградах', 'наградах')} ›` : 'Подробнее о наградах ›'}</a></div>`
+      : '<p class="muted rx-soon">🎁 Скоро здесь появятся подарки за приведённых друзей.</p>'}`;
+  box.querySelector('#rx-copy').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); } catch { toast('Выдели ссылку и скопируй вручную'); } };
 }
 // фото профиля: бакет avatars, папка <uid>/
 function bindAvatar() {
@@ -654,46 +689,6 @@ function bindAvatar() {
     await route();
     for (const [id, v] of keep) { const el = document.getElementById(id); if (el && !el.readOnly) el.value = v; }
   });
-}
-// карточка «Твоя реферальная ссылка» – те же данные, что в #/partner
-async function loadRefCard() {
-  const box = document.getElementById('pf-ref'); if (!box) return;
-  const [m, rw] = await Promise.all([sb.rpc('my_partner'), sb.from('referral_rewards').select('*').eq('active', true).order('threshold').order('sort')]);
-  if (!box.isConnected) return;
-  if (m.error || !m.data) { box.innerHTML = `<h3 class="pf-h">Твоя реферальная ссылка</h3><p class="muted">Не удалось загрузить${m.error ? ': ' + esc(m.error.message) : ''}</p>`; return; }
-  const d = m.data, cfg = d.settings || {}, rewards = rw.data || [], paid = d.paid_count || 0, invited = d.invited || 0;
-  const link = refLink(d.code, d.target_slug);
-  const tiers = [...new Set(rewards.map((r) => r.threshold))];
-  const n = tiers.find((t) => paid < t) ?? tiers[tiers.length - 1];
-  const open = n != null && paid >= n, need = n != null ? n - paid : 0;
-  const friends = (k) => k + ' ' + plural(k, 'друга', 'друзей', 'друзей');
-  const lock = open ? '✓ открыто' : '🔒 ' + (paid ? 'нужно ещё ' + need + ' ' + plural(need, 'человек', 'человека', 'человек') : (n === 1 ? 'нужен 1 человек' : 'нужно ' + n + ' ' + plural(n, 'человек', 'человека', 'человек')));
-  const rwCell = (r) => { const img = httpsUrl(r.image_url);
-    const act = !open ? `<span class="pf-rw-chip">За ${friends(n)}</span>`
-      : r.file_path ? `<button class="pf-rw-chip go" type="button" data-file="${esc(r.file_path)}">⤓ Скачать</button>`
-      : r.manual ? '<span class="pf-rw-chip go">Свяжемся с тобой</span>'
-      : `<button class="pf-rw-chip go" type="button" data-link="${esc(r.id)}">Открыть</button>`;
-    return `<div class="pf-rw ${open ? 'open' : ''}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<div class="pf-rw-ph">🎁</div>'}<b>${esc(r.title)}</b>${act}</div>`; };
-  const money = !cfg.enabled ? '' : cfg.mode === 'fixed' ? `${rubs(cfg.fixed)} за каждого, кто оплатит по твоей ссылке`
-    : `${esc(cfg.percent)}% с ${cfg.scope === 'first' ? 'первой оплаты' : 'каждой оплаты'} каждого, кто пришёл по твоей ссылке`;
-  box.innerHTML = `<h3 class="pf-h">Твоя реферальная ссылка</h3>
-    <div class="pf-ref-big">${invited} ${plural(invited, 'человек', 'человека', 'человек')} по ссылке</div>
-    <small class="muted">${paid} ${plural(paid, 'оплатил', 'оплатили', 'оплатили')}</small>
-    <div class="pf-ref-link"><input class="input" readonly value="${esc(link)}" aria-label="Реферальная ссылка"><button class="primary" id="pf-refcopy" type="button">Скопировать</button></div>
-    ${S.viewAs ? '<p class="hint">Режим просмотра: показана ссылка администратора.</p>' : ''}
-    ${money ? `<p class="pf-money">💸 Деньги: <b>${money}</b>. <a href="#/partner">Баланс и вывод ›</a></p>` : ''}
-    ${n != null ? `<div class="pf-tier"><div class="pf-tier-head"><span class="ref-num">${n}</span><b>${n === 1 ? 'За одного приведённого' : 'За ' + n + ' ' + plural(n, 'приведённого', 'приведённых', 'приведённых')}</b><span class="pf-lock ${open ? 'open' : ''}">${lock}</span></div>
-      <div class="pf-rewards">${rewards.filter((r) => r.threshold === n).slice(0, 6).map(rwCell).join('')}</div></div>` : ''}
-    <a class="pf-more" href="#/partner">Подробнее о наградах ›</a>`;
-  box.querySelector('#pf-refcopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); } catch { toast('Выдели ссылку и скопируй вручную'); } });
-  box.querySelectorAll('[data-file]').forEach((x) => x.addEventListener('click', async () => {
-    const { data: s, error } = await sb.storage.from('reward-files').createSignedUrl(x.dataset.file, 600, { download: true });
-    if (error || !httpsUrl(s?.signedUrl)) return toast('Файл пока недоступен'); location.href = s.signedUrl;
-  }));
-  box.querySelectorAll('[data-link]').forEach((x) => x.addEventListener('click', async () => {
-    const { data: u } = await sb.rpc('reward_link', { p_id: x.dataset.link });
-    if (!httpsUrl(u)) return toast('Награда пока недоступна'); window.open(u, '_blank', 'noopener');
-  }));
 }
 const subPage = (title, inner) => { $app.innerHTML = shell('#/profile', `<a class="pf-back" href="#/profile">‹ Назад</a><h1 class="page">${esc(title)}</h1>${inner}`); };
 const stillOn = (hash) => location.hash === hash;
@@ -947,6 +942,7 @@ async function route() {
     if (parts[0] === 'course') return viewCourse(parts[1]);
     if (parts[0] === 'lesson') return await viewLesson(parts[1], params);
     if (parts[0] === 'saved') return viewSaved();
+    if (parts[0] === 'chats') return viewChats();
     if (parts[0] === 'profile') return await viewProfile(parts[1]);
     if (parts[0] === 'billing') { const m = await import('./cabinet.js'); return m.viewBilling({ $app, shell }); }
     if (parts[0] === 'partner') { const m = await import('./cabinet.js'); return m.viewPartner({ $app, shell }); }

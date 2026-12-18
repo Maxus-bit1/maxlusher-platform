@@ -616,3 +616,89 @@ h1.page+:not(p):not(.salute){margin-top:18px}
 .acc-left .timer{font-family:var(--mono);font-size:19px;letter-spacing:-.02em;color:var(--ink)}
 .acc-go{color:var(--dim)}
 @media(max-width:480px){.acc-chip{flex-wrap:wrap;row-gap:12px}.acc-left{order:4;flex-basis:100%;flex-direction:row;justify-content:space-between;align-items:baseline;margin:0;padding-top:12px;border-top:1px solid var(--line)}.acc-go{margin-left:auto}}
+/* профиль: доступ и «Оформление» – одним рядом, без пустоты */
+.pf-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin:12px 0}
+.pf-duo>.acc-strip{margin:0;grid-template-columns:1fr}
+.pf-duo>.pf-mode{margin:0}
+.pf-duo .acc-chip{height:100%}
+@media(max-width:480px){.pf-duo{grid-template-columns:1fr}}
+
+/* ══ профиль: единая сетка 12px, одинаковые заголовки (18/600) и подписи (13/dim), без пустот ══ */
+.pf-card{margin:0 0 12px}
+.pf-card .pf-h,.pf-mode .pf-h,.pf-refbanner .pf-h{font-size:var(--fs-h3);font-weight:600;letter-spacing:-.02em;line-height:1.3;margin:0 0 4px}
+.pf-card p.muted{font-size:13px;line-height:1.45;margin:0;color:var(--dim)}
+.pf-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px;align-items:stretch}
+.pf-duo>*{margin:0!important;min-height:100%}
+.pf-duo>.acc-strip{display:grid;grid-template-columns:1fr;gap:12px}
+.pf-duo .acc-chip{height:100%}
+.pf-duo:has(>.pf-mode:only-child){grid-template-columns:1fr}
+.pf-mode{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:14px}
+.pf-mode .mode-seg{align-self:flex-start}
+/* плашка доступа: такая же карточка профиля */
+.pf-duo .acc-chip{border-radius:inherit;padding:22px 24px}
+.pf-duo .acc-body small{font-size:13px}
+.pf-duo .acc-body b{font-size:var(--fs-h3);font-weight:600;letter-spacing:-.02em}
+/* баннер «Реферальная программа» */
+.pf-refbanner{display:flex;align-items:center;gap:16px;color:var(--ink);text-decoration:none}
+.pf-rb-ico{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text)}
+.pf-rb-ico svg{width:22px;height:22px}
+.pf-rb-txt{flex:1;min-width:0}
+.pf-rb-go{flex:none;pointer-events:none}
+.pf-refbanner:hover .pf-rb-go{filter:brightness(.97)}
+/* меню профиля – две колонки на всю ширину */
+.pf-menu{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;padding:10px 18px}
+.pf-menu a,.pf-menu-off{border-top:1px solid var(--line)!important;border-radius:0;padding:15px 6px;font-size:14.5px}
+.pf-menu a:nth-child(-n+2){border-top:0!important}
+.pf-menu a:hover{background:none;color:var(--accent-text)}
+.pf-logout{margin:0}
+@media(max-width:900px){.pf-duo{grid-template-columns:1fr}.pf-menu{grid-template-columns:1fr}.pf-menu a:nth-child(2){border-top:1px solid var(--line)!important}}
+@media(max-width:600px){.pf-refbanner{flex-wrap:wrap}.pf-rb-go{width:100%;justify-content:center}}
+@media(max-width:767px){.side nav .nav-ref{display:none}}
+
+/* ══ профиль: раздел «Твоя реферальная ссылка» (по образцу ФАЗЫ) ══ */
+.rx-head{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+.rx-head .pf-h{margin:0}
+.rx-ico{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:var(--hover);color:var(--ink)}
+.rx-ico svg{width:22px;height:22px}
+.rx-all{margin-left:auto;font-size:13px;color:var(--dim);white-space:nowrap}
+.rx-all:hover{color:var(--accent-text)}
+.rx-count{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;margin:0 0 16px}
+.rx-count b{font-size:56px;line-height:.9;font-weight:600;letter-spacing:-.04em;color:var(--accent-text)}
+.rx-count span{font-size:16px;color:var(--dim)}
+.rx-money{font-style:normal;font-size:13px;color:var(--ink);background:var(--hover);border-radius:999px;padding:5px 12px}
+.rx-link{display:flex;gap:10px}
+.rx-input{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-radius:14px;background:var(--hover);color:var(--ink);font-size:15px}
+.rx-input svg{width:18px;height:18px;flex:none;color:var(--dim)}
+.rx-input span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rx-link .primary{height:52px;padding:0 26px;flex:none}
+.rx-tier{margin-top:16px;border:1px solid var(--line);border-radius:20px;padding:18px}
+.rx-tier-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rx-num{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;font-size:15px}
+.rx-tier-h b{font-size:16px;font-weight:600}
+.rx-need{margin-left:auto;font-size:13px;color:var(--dim);border:1px solid var(--line2);border-radius:999px;padding:6px 12px}
+.rx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:16px 0 12px}
+.rx-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);color:var(--ink);transition:border-color .15s,transform .15s}
+.rx-card:hover{border-color:var(--line2);transform:translateY(-1px)}
+.rx-img{aspect-ratio:16/10;display:grid;place-items:center;background:var(--hover);font-size:42px}
+.rx-img img{width:100%;height:100%;object-fit:cover}
+.rx-body{display:flex;flex-direction:column;gap:12px;padding:14px 14px 16px;flex:1}
+.rx-body b{font-size:15px;font-weight:600;line-height:1.3}
+.rx-pill{align-self:flex-start;margin-top:auto;padding:7px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent-text);font-size:13px;font-weight:500}
+.rx-more{display:block;text-align:center;padding:14px;border-radius:14px;background:var(--hover);color:var(--ink);font-size:14px;font-weight:500}
+.rx-more:hover{color:var(--accent-text)}
+.rx-soon{margin-top:14px!important}
+@media(max-width:600px){.rx-link{flex-direction:column}.rx-link .primary{width:100%}.rx-count b{font-size:46px}.rx-need{margin-left:0}.rx-all{display:none}}
+
+/* ══ «Мои чаты и каналы» – заглушка ══ */
+.chats-soon{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:28px}
+.chats-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);margin-bottom:8px}
+.chats-ico svg{width:24px;height:24px}
+.chats-soon p.muted{max-width:560px}
+.chats-list{display:grid;gap:8px;width:100%;margin-top:16px}
+.chats-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--hover)}
+.chats-av{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--card);color:var(--dim);flex:none}
+.chats-av svg{width:18px;height:18px}
+.chats-t{flex:1;display:flex;flex-direction:column;gap:2px}.chats-t b{font-size:15px;font-weight:600}.chats-t small{font-size:13px;color:var(--dim)}
+.chats-lock{opacity:.6}
+.rx-input{min-height:52px;flex:none}.rx-link .rx-input{flex:1}
+@media(max-width:600px){.rx-input{width:100%}}

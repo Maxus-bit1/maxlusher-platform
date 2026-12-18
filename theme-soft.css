@@ -4,7 +4,7 @@
    звёзды, таймкоды, счётчики. Шрифт Jost (геометрический, с кириллицей).
    Раскладка и тёмная версия – от темы Family Office (подключается через @import), здесь только подача.
    Открывается по адресу ?theme=soft. */
-@import url('theme-family.css?v=soft4');
+@import url('theme-family.css?v=soft9');
 @import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap');
 
 /* ── токены ── */
@@ -149,3 +149,20 @@ h1.page,.pf-main h1,.lesson-title h1,.course-meta h1{font-weight:600;letter-spac
 /* без оранжевой рамки у первого нового урока */
 .news-row .new-card:first-child .thumb:after{border:1px solid #ffffff14!important}
 @media(min-width:1001px){.side .announce{margin:2px 0 8px}.side .mode-seg{order:1;margin:0 0 14px}}
+/* профиль в «Мягкой» */
+.pf-card{padding:24px}
+.pf-duo .acc-chip{border-radius:var(--r-card)!important;padding:22px 24px}
+.pf-rb-ico{background:var(--orange-soft);color:var(--orange-ink)}
+.pf-menu{padding:8px 22px}
+.pf-logout{border-radius:var(--r-card)!important}
+/* реферальный раздел в «Мягкой» */
+.rx-ico,.rx-input,.rx-more,.rx-money{background:var(--tile)}
+.rx-tier{border:0;background:var(--tile);border-radius:var(--r-tile)}
+.rx-card{border:0;border-radius:18px}
+.rx-img{background:var(--tile2)}
+.rx-num{border-radius:50%}
+.rx-need{border-color:var(--line2);background:var(--card)}
+.rx-more{background:var(--card)}
+.rx-input{border-radius:999px}
+.chats-ico{background:var(--orange-soft);color:var(--orange-ink)}
+.chats-row{background:var(--tile);border-radius:var(--r-tile)}

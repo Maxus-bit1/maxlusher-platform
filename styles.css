@@ -602,3 +602,5 @@ button.pf-rw-chip{cursor:pointer}.pf-rw-chip.go{background:#294cae;color:#fff;fo
 .acc-left{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto;text-align:right}
 .acc-left .timer{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .acc-go{font-style:normal;font-size:22px;color:var(--muted);margin-left:4px}
+.pf-duo{display:grid;gap:12px}
+.pf-refbanner{display:flex;align-items:center;gap:14px}.pf-rb-txt{flex:1}.pf-rb-ico svg{width:22px}
