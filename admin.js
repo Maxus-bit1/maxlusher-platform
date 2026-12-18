@@ -52,7 +52,7 @@ function courseModal(c, rerender) {
     <div class="field"><label>Название</label><input class="input" id="ct" value="${esc(c?.title || '')}"></div>
     <div class="field"><label>Подзаголовок</label><input class="input" id="cs" value="${esc(c?.subtitle || '')}"></div>
     <div class="field"><label>Чему научится (каждый пункт с новой строки)</label><textarea class="input" id="co">${esc((c?.outcomes || []).join('\n'))}</textarea></div>
-    <div class="row"><div class="field"><label>Цвет</label><input type="color" id="cc" value="${esc(c?.accent || '#d4ff3a')}"></div>
+    <div class="row"><div class="field"><label>Цвет</label><input type="color" id="cc" value="${esc(c?.accent || '#294cae')}"></div>
       <div class="field"><label>Порядок</label><input class="input" type="number" id="cn" value="${c?.sort ?? S.courses.length + 1}" style="width:100px"></div>
       <label class="check"><input type="checkbox" id="cp" ${c?.published ? 'checked' : ''}> Опубликован</label></div>
     <div class="row" style="justify-content:space-between;margin-top:16px">${c ? '<button class="btn danger sm" id="cdel">Удалить курс</button>' : '<span></span>'}<div class="row"><button class="btn ghost sm" id="cx">Отмена</button><button class="btn sm" id="cok">Сохранить</button></div></div>`);

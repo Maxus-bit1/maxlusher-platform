@@ -2,7 +2,7 @@
 :root{color-scheme:dark;font-family:Inter,Arial,sans-serif;color:#fff;background:#7d7a76;
   --glass:rgba(255,255,255,.14);--glass2:rgba(255,255,255,.22);--edge:rgba(255,255,255,.28);--edge2:rgba(255,255,255,.14);
   --muted:rgba(255,255,255,.66);--dim:rgba(255,255,255,.6);--line:var(--edge2);--panel:var(--glass);
-  --red:#fff;--green:#62e08a;--text:#fff;--danger:#ffb1a6;--ok:#8ff0ae;--display:Inter,Arial,sans-serif}
+  --red:#fff;--green:#6786db;--green-text:#c3d0f5;--text:#fff;--danger:#ffb1a6;--ok:#98ade7;--display:Inter,Arial,sans-serif}
 /* размытый «интерьер» за стеклом */
 body{background:#77736e}
 body::before{content:"";position:fixed;inset:-40px;z-index:-1;filter:blur(40px);
@@ -136,10 +136,10 @@ h1,h2,h3,.resume-txt h2,.course-meta h1,.lesson-title h1,.auth h1,h1.page,.cm-he
 .chapters button:hover,.queue a:hover,.queue .here{background:rgba(255,255,255,.14)}
 .files a,.files div.f{border-color:rgba(255,255,255,.18);border-radius:16px}
 .files b{background:rgba(255,255,255,.2);color:#fff}
-.done-chip{background:rgba(98,224,138,.18);border-color:rgba(98,224,138,.5);color:#c9ffd9}
+.done-chip{background:rgba(103,134,219,.18);border-color:rgba(103,134,219,.5);color:#d3dcf5}
 .quiz .answer,.quiz input.num{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);border-radius:16px}
 .quiz .answer[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
-.quiz .answer.good{background:rgba(98,224,138,.18)}
+.quiz .answer.good{background:rgba(103,134,219,.18)}
 .quiz .answer.bad{background:rgba(255,120,100,.18)}
 .quiz .score{color:#fff}
 

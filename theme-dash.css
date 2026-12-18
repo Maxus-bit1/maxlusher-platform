@@ -2,7 +2,7 @@
 :root{color-scheme:dark;font-family:Inter,Arial,sans-serif;color:#f2f3f5;background:#2a2b2f;
   --bg:#2a2b2f;--app:#16171a;--card:#1b1c20;--card2:#222328;--bd:#2b2d32;--bd2:#34363c;
   --blue:#3d6ff5;--blue2:#7ea2ff;--muted:#8b8e96;--dim:#8b8e96;--line:var(--bd);--panel:var(--card);
-  --red:var(--blue);--green:#3ecf6a;--text:#f2f3f5;--danger:#ff6b5e;--ok:#3ecf6a;--display:Inter,Arial,sans-serif}
+  --red:var(--blue);--green:#2e52b7;--green-text:#7ea2ff;--text:#f2f3f5;--danger:#ff6b5e;--ok:#2e52b7;--display:Inter,Arial,sans-serif}
 body{background:var(--bg)}
 /* «окно приложения» на сером фоне */
 body::before{content:"";position:fixed;inset:14px;border-radius:18px;background:var(--app);border:1px solid var(--bd);z-index:-1}
@@ -72,7 +72,7 @@ h1,h2,h3,.resume-txt h2,.course-meta h1,.lesson-title h1,.auth h1,h1.page,.cm-he
 
 /* разделы */
 .fresh h2{font-size:17px;font-weight:600}
-.fresh h2 span{color:var(--green);background:#16301f;border-radius:6px;padding:3px 8px;font-size:11px;letter-spacing:0}
+.fresh h2 span{color:var(--green-text);background:#161d30;border-radius:6px;padding:3px 8px;font-size:11px;letter-spacing:0}
 .fresh h2 i{background:var(--green);box-shadow:0 0 8px var(--green)}
 .library-bar>a,.finder{height:42px;border-radius:9px;border-color:var(--bd);font-size:13px;font-weight:500;color:#c9cbd1;background:var(--card)}
 .library-bar .live{background:var(--card2);color:#fff;border-color:var(--bd2)}
@@ -92,7 +92,7 @@ h1,h2,h3,.resume-txt h2,.course-meta h1,.lesson-title h1,.auth h1,h1.page,.cm-he
 .episode.now,.episode:hover{background:var(--card2)}
 .episode i,.queue i{background:var(--card2);border-color:var(--bd2)}
 .episode.now>i,.queue .here i{background:var(--blue);color:#fff}
-.episode.done>i,.queue .done i{background:#16301f;color:var(--green);border-color:#25502f}
+.episode.done>i,.queue .done i{background:#161d30;color:var(--green-text);border-color:#253050}
 .episode b{font-size:14px}
 
 /* урок */
@@ -108,10 +108,10 @@ h1,h2,h3,.resume-txt h2,.course-meta h1,.lesson-title h1,.auth h1,h1.page,.cm-he
 .chapters .t{color:var(--blue2)}
 .files a,.files div.f{border-color:var(--bd)}
 .files b{background:#1d2740;color:var(--blue2)}
-.done-chip{background:#16301f;border-color:#25502f;color:var(--green);border-radius:9px;height:40px}
+.done-chip{background:#161d30;border-color:#253050;color:var(--green-text);border-radius:9px;height:40px}
 .quiz .answer,.quiz input.num{background:#121316;border-color:var(--bd);border-radius:9px}
 .quiz .answer[aria-pressed=true]{background:#1d2740;border-color:var(--blue)}
-.quiz .answer.good{background:#16301f;border-color:#25502f}
+.quiz .answer.good{background:#161d30;border-color:#253050}
 .quiz .score{color:#fff;font-size:44px;letter-spacing:-.03em}
 
 /* вход */
@@ -134,7 +134,7 @@ h1,h2,h3,.resume-txt h2,.course-meta h1,.lesson-title h1,.auth h1,h1.page,.cm-he
 .tabs button.on{background:var(--card2);color:#fff;border-color:var(--bd2)}
 .stat b{font-size:32px;font-weight:300;letter-spacing:-.02em}
 .tag{border-radius:6px}
-.tag.free{background:#16301f}
+.tag.free{background:#161d30}
 .adm-item{background:var(--card)}
 .modal{border-radius:14px}
 #toast{background:var(--card2);border-color:var(--bd2);border-radius:10px}

@@ -2,8 +2,8 @@
    Подключена поверх styles.css. Чтобы вернуть тёмный вариант (как в ФАЗЕ) – убрать строку с theme-paper.css в index.html. */
 :root{color-scheme:light;font-family:Inter,Arial,sans-serif;color:#151a16;background:#e9e8e3;
   --ink:#151a16;--paper:#eeede8;--paper2:#f4f3ef;--hair:#151a1626;--hair2:#151a1614;
-  --muted:#6c6f6a;--dim:#7d807a;--line:var(--hair);--panel:transparent;--text:#151a16;--danger:#a23a2c;--ok:#2f5b3a;
-  --red:#151a16;--green:#151a16;--serif:'Instrument Serif',Georgia,serif;--display:var(--serif)}
+  --muted:#6c6f6a;--dim:#7d807a;--line:var(--hair);--panel:transparent;--text:#151a16;--danger:#a23a2c;--ok:#2f3b5b;
+  --red:#151a16;--green:#151a16;--green-text:#1f3c88;--serif:'Instrument Serif',Georgia,serif;--display:var(--serif)}
 body{background:var(--paper);color:var(--ink)}
 /* зерно и сетка */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
