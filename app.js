@@ -187,14 +187,14 @@ export const httpsUrl = (u) => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ?
 // круглое фото: загруженное (только https) или инициалы
 const photo = () => { const u = httpsUrl(S.profile?.avatar_url); return `<span class="side-photo">${u ? `<img src="${esc(u)}" alt="">` : esc(initials())}</span>`; };
 function shell(active, inner) {
-  const nav = [['#/', 'home', 'Уроки'], ['#/saved', 'mark', 'Сохранённые'], ['#/chats', 'send', 'Мои чаты и каналы'], ['#/partner', 'gift', 'Реферальная программа']];
+  const nav = [['#/', 'home', 'Уроки'], ['#/chats', 'send', 'Мои чаты и каналы', 'Мои чаты'], ['#/saved', 'mark', 'Сохранённые'], ['#/partner', 'gift', 'Реферальная программа']];
   if (isAdmin()) nav.push(['#/admin', 'gear', 'Админка']);
   const all = S.courses.flatMap((c) => lessonsOf(c.id)); const done = all.filter((l) => isDone(l.id)).length;
   const pct = all.length ? Math.round(done / all.length * 100) : 0;
   const st = isAdmin() ? 'Администратор' : S.access ? 'Продуктов: ' + S.grants.length : 'Без доступа';
   return `<aside class="side">
       <a class="side-brand" href="#/"><i></i>${esc(CONFIG.name)}</a>
-      <nav>${nav.map(([h, i, t]) => `<a href="${h}" class="${active === h ? 'chosen' : ''}${h === '#/partner' || h === '#/chats' ? ' nav-ref' : ''}">${I[i]}<span>${t}</span></a>`).join('')}
+      <nav>${nav.map(([h, i, t, sh]) => `<a href="${h}" class="${active === h ? 'chosen' : ''}${h === '#/partner' ? ' nav-ref' : h === '#/saved' ? ' nav-desk' : ''}">${I[i]}<span>${sh ? `<em class="nl-full">${t}</em><em class="nl-short">${sh}</em>` : t}</span></a>`).join('')}
         <a href="#/profile" class="side-mobile-user ${active === '#/profile' ? 'chosen' : ''}">${photo()}</a></nav>
       <button class="announce" data-act="announce">${I.tg}<span>Эфиры / Анонсы</span></button>
       ${MODE_BTN}
@@ -296,8 +296,8 @@ function viewHome() {
   const started = S.progress.size > 0;
   const fresh = [...S.lessons].filter((l) => l.published).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 10);
   $app.innerHTML = shell('#/', `
+    ${next ? `<section class="fresh now-sec"><h2>Смотреть сейчас</h2></section>` : ''}
     <section class="welcome-card">
-      ${next ? `<h2 class="now-h">Смотреть сейчас</h2>` : ''}
       ${next ? `<a class="resume" href="#/lesson/${next.id}">
         <div class="thumb">${lessonCover(next)}${next.duration_min ? `<span class="time">${next.duration_min}:00</span>` : ''}<span class="track"><i style="width:${isDone(next.id) ? 100 : 0}%"></i></span></div>
         <div class="resume-txt"><small>${esc(nc.title)} · Урок ${lessonsOf(nc.id).indexOf(next) + 1}</small><h2>${esc(next.title)}</h2>
@@ -610,7 +610,7 @@ const PROFILE_MENU = () => {
   const u = S.session.user;
   const m = [['#/profile/edit', 'Редактировать профиль'], ['#/profile/email', tgOnly() ? 'Привязать e-mail' : u.app_metadata?.email_unverified === true ? 'Подтвердить или изменить e-mail' : 'Изменить e-mail'],
     ['#/profile/password', 'Изменить пароль'], ['#/profile/rules', 'Правила сообщества'], ['#/profile/support', 'Служба заботы'], ['#/profile/faq', 'Вопрос-ответ'],
-    ['#/profile/report', 'Сообщить о нарушении'], ['#/profile/legal', 'Оферта и политики'], ['#/billing', 'Управление подпиской'], ['#/chats', 'Мои чаты и каналы'], ['#/partner', 'Реферальная программа']];
+    ['#/profile/report', 'Сообщить о нарушении'], ['#/profile/legal', 'Оферта и политики'], ['#/billing', 'Управление подпиской'], ['#/saved', 'Сохранённые', 'pf-mob'], ['#/partner', 'Реферальная программа']];
   if (isAdmin()) m.push(['#/admin', 'Админка']);
   return m;
 };
@@ -638,7 +638,7 @@ async function viewProfile(sub) {
     <section class="pf-card pf-mode"><div><h3 class="pf-h">Оформление</h3><p class="muted">Светлая, тёмная или как настроено на устройстве</p></div>${MODE_BTN}</section>
     </div>
     <section class="pf-card pf-refx" id="pf-ref"><div class="muted">Загрузка…</div></section>
-    <nav class="pf-card pf-menu">${PROFILE_MENU().map(([h, t]) => `<a href="${h}"><span>${esc(t)}</span><i>›</i></a>`).join('')}</nav>
+    <nav class="pf-card pf-menu">${PROFILE_MENU().map(([h, t, c]) => `<a href="${h}"${c ? ` class="${c}"` : ''}><span>${esc(t)}</span><i>›</i></a>`).join('')}</nav>
     <button class="pf-card pf-logout" data-act="logout" type="button">Выйти из аккаунта</button>`);
   bindAvatar();
   loadRefSection();
