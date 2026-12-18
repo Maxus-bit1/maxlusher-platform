@@ -1,7 +1,7 @@
 // Страница вступления #/join/<slug>: регистрация + оплата за один экран (по образцу fazabrehov.com/join).
 // Тексты, пункты, картинка и поля берутся из products.page – их правит админ в конструкторе (admin.js → «Страница»).
-import { sb, S, esc, toast, callFn, plural, prodamusUrl, telegramFlow, pendingRef, httpsUrl } from './app.js?v=1797621213';
-import { CONFIG } from './config.js?v=1797621213';
+import { sb, S, esc, toast, callFn, plural, prodamusUrl, telegramFlow, pendingRef, httpsUrl } from './app.js?v=1797623479';
+import { CONFIG } from './config.js?v=1797623479';
 
 export const PAGE_DEFAULTS = {
   eyebrow: 'Вступление', title: 'Создай аккаунт и получи доступ', subtitle: 'Через пару минут после оплаты откроются все уроки',
@@ -45,10 +45,16 @@ export function joinHtml(prod, opts = {}) {
   const mode = opts.mode || 'signup'; const foreign = region === 'world';
   const me = !opts.preview && signedIn();
   const paid = opts.paid;
+  // opts.edit – правка прямо на превью в конструкторе: текст становится редактируемым, у списков – «+ пункт» и «×»
+  const ed = !!opts.edit;
+  const E = (k, text, ph = '') => ed ? `<span class="pe" data-e="${k}" data-ph="${esc(ph)}" contenteditable="plaintext-only" spellcheck="false">${esc(text)}</span>` : esc(text);
+  const listEd = (key, items, cls) => items.map((x, i) => cls === 'feat'
+      ? `<li><span>${ic.ok}</span>${E(key + ':' + i, x, 'Пункт')}${ed ? `<button type="button" class="pe-del" data-del="${key}:${i}" title="Убрать">×</button>` : ''}</li>`
+      : `<span>${E(key + ':' + i, x, 'Плашка')}${ed ? `<button type="button" class="pe-del" data-del="${key}:${i}" title="Убрать">×</button>` : ''}</span>`).join('');
   const field = (name, label, icon, attrs) => `<div class="auth-field"><label>${label}</label><div>${icon}<input name="${name}" ${attrs}>${attrs.includes('password') ? `<button type="button" class="j-eye" aria-label="Показать пароль">${ic.eye}</button>` : ''}</div></div>`;
   const form = paid ? `<div class="j-done"><div class="j-done-ic">${ic.ok}</div><h1>Спасибо за оплату!</h1><p class="auth-intro">${esc(pg.success_text)}</p>
       <a class="auth-go" href="#/">Перейти к урокам →</a></div>`
-    : `<div class="eyebrow">${esc(pg.eyebrow)}</div><h1>${esc(pg.title)}</h1>${pg.subtitle ? `<p class="auth-intro">${esc(pg.subtitle)}</p>` : ''}
+    : `<div class="eyebrow">${E('eyebrow', pg.eyebrow, 'Надзаголовок')}</div><h1>${E('title', pg.title, 'Заголовок')}</h1>${pg.subtitle || ed ? `<p class="auth-intro">${E('subtitle', pg.subtitle, 'Подзаголовок')}</p>` : ''}
     ${me ? `<div class="j-me">Ты вошёл как <b>${esc(myEmail() || (S.profile?.telegram_username ? '@' + S.profile.telegram_username : 'Telegram'))}</b> · <button type="button" id="jout">Другой аккаунт</button></div>${(() => { const g = (S.grants || []).find((x) => x.product_id === prod.id);
         return g ? `<div class="j-note">У тебя уже есть доступ ${/infinity/i.test(String(g.active_until)) ? 'навсегда' : 'до ' + new Date(g.active_until).toLocaleDateString('ru-RU')}. Новая оплата продлит его. <a href="#/" style="text-decoration:underline">К урокам</a></div>` : ''; })()}`
       : `${mode === 'login' ? '<div class="j-note">Эта почта уже зарегистрирована. Введи пароль от аккаунта – и сразу к оплате.</div>' : ''}
@@ -66,7 +72,8 @@ export function joinHtml(prod, opts = {}) {
     ${t?.provider === 'getcourse' ? `<p class="j-hint">Оплата пройдёт на странице GetCourse. <b>Укажи там ту же почту${myEmail() ? ' – ' + esc(myEmail()) : ''}</b>: по ней откроется доступ.</p>` : ''}
     ${pg.vpn_note && !foreign ? '<p class="j-hint">Включён VPN? <b>Выключи его на минуту оплаты</b>: с ним платёж по СБП или картой может не пройти.</p>' : ''}
     <div class="auth-error" id="jerr"></div>
-    <button class="auth-go" type="submit" ${t ? '' : 'disabled'}>${t ? `${esc(pg.button_text)} · ${money(t)}` : 'Оплата скоро откроется'} →</button>
+    ${ed ? `<div class="auth-go pe-btn">${E('button_text', pg.button_text, 'Текст кнопки')}${t ? ' · ' + money(t) : ''} →</div>`
+      : `<button class="auth-go" type="submit" ${t ? '' : 'disabled'}>${t ? `${esc(pg.button_text)} · ${money(t)}` : 'Оплата скоро откроется'} →</button>`}
     <div class="j-legal">
       ${pg.offer_url ? `<p>Нажимая кнопку, я принимаю условия ${link(pg.offer_url, 'публичной оферты')}</p>` : ''}
       ${pg.privacy_url || pg.consent_url ? `<p>Нажимая кнопку, я даю согласие на обработку персональных данных в соответствии с ${link(pg.privacy_url, 'политикой обработки персональных данных')}${pg.consent_url ? ' и ' + link(pg.consent_url, 'согласием на обработку') : ''}</p>` : ''}
@@ -75,15 +82,17 @@ export function joinHtml(prod, opts = {}) {
     ${me ? '' : mode === 'signup' ? `<div class="auth-swap j-swap"><span>Уже есть аккаунт?</span> <button type="button" data-jm="login">Войти</button><span class="j-dot">·</span><button type="button" id="jtg" class="j-tg">${ic.tg}<span>Войти через Telegram</span></button></div>`
       : '<div class="auth-swap j-swap"><button type="button" data-jm="signup">← Новый аккаунт</button><span class="j-dot">·</span><button type="button" id="jtg" class="j-tg">' + ic.tg + '<span>Войти через Telegram</span></button></div>'}`;
   const card = `<aside class="j-card">
-    ${pg.card_label ? `<div class="eyebrow">${esc(pg.card_label)}</div>` : ''}
-    ${t ? `<div class="j-pricebox"><span class="j-price">${money(t)}</span><span class="j-per">${esc(period(t))}</span></div>` : '<div class="j-per">Цена появится, когда добавишь тариф</div>'}
-    <div class="j-shot"><span class="j-shot-tag"><i></i>Так выглядит ${esc(CONFIG.name)} внутри</span>
+    ${pg.card_label || ed ? `<div class="eyebrow">${E('card_label', pg.card_label, 'Подпись над ценой')}</div>` : ''}
+    ${t ? `<div class="j-pricebox"><span class="j-price">${ed ? `<span class="pe" data-e="price" data-tid="${t.id}" contenteditable="plaintext-only" spellcheck="false">${(Number(t.price) || 0).toLocaleString('ru-RU')}</span>${CUR[t.currency] || ' ₽'}` : money(t)}</span><span class="j-per">${esc(period(t))}</span></div>` : '<div class="j-per">Цена появится, когда добавишь тариф</div>'}
+    <div class="j-shot ${ed ? 'pe-img' : ''}" ${ed ? 'data-act="img" title="Нажми, чтобы загрузить картинку или гифку"' : ''}><span class="j-shot-tag"><i></i>Так выглядит ${esc(CONFIG.name)} внутри</span>
       ${httpsUrl(pg.image_url) ? `<img src="${esc(pg.image_url)}" alt="Платформа ${esc(CONFIG.name)} внутри" loading="lazy">`
         : `<div class="j-shot-ph" aria-hidden="true"><div class="ph-side"><b></b><b></b><b></b><b></b><b class="on"></b></div><div class="ph-main"><div class="ph-hero"></div><div class="ph-row"><b></b><b></b><b></b><b></b></div><div class="ph-row"><b></b><b></b><b></b></div></div><span class="ph-note">Здесь будет скриншот или гифка платформы</span></div>`}
     </div>
-    ${pg.features.length ? `<ul class="j-feat">${pg.features.map((f) => `<li><span>${ic.ok}</span>${esc(f)}</li>`).join('')}</ul>` : ''}
+    ${pg.features.length ? `<ul class="j-feat">${listEd('features', pg.features, 'feat')}</ul>` : ''}
     ${(prod.courses || []).length && !pg.features.length ? `<ul class="j-feat">${prod.courses.map((c) => `<li><span>${ic.ok}</span>Курс «${esc(c)}»</li>`).join('')}</ul>` : ''}
-    ${pg.badges.length ? `<div class="j-badges">${pg.badges.map((b) => `<span>${esc(b)}</span>`).join('')}</div>` : ''}
+    ${ed ? `<button type="button" class="pe-add" data-add="features">+ пункт в «что входит»</button>` : ''}
+    ${pg.badges.length ? `<div class="j-badges">${listEd('badges', pg.badges, 'badge')}</div>` : ''}
+    ${ed ? `<button type="button" class="pe-add" data-add="badges">+ плашка</button>` : ''}
   </aside>`;
   return `<div class="auth join ${opts.preview ? 'preview' : ''}">
     <header><a class="side-brand" href="${opts.preview ? 'javascript:void 0' : '#/'}"><i></i>${esc(CONFIG.name)}</a>${CONFIG.supportTelegram ? `<a class="j-support" href="${esc(CONFIG.supportTelegram)}" target="_blank" rel="noopener">${ic.tg}Поддержка</a>` : '<span></span>'}</header>

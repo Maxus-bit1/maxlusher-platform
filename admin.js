@@ -1,8 +1,8 @@
 // Админка: курсы, уроки (видео, материалы, таймкоды, тест), ученики и доступ.
-import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797621213';
-import { CONFIG } from './config.js?v=1797621213';
-import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797621213';
-import { partnerTab, openViewAs } from './admin-partner.js?v=1797621213';
+import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797623479';
+import { CONFIG } from './config.js?v=1797623479';
+import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797623479';
+import { partnerTab, openViewAs } from './admin-partner.js?v=1797623479';
 
 let tab = 'courses';
 // доступ «навсегда» приходит из базы как 'infinity'
@@ -511,15 +511,16 @@ function tariffModal(t, productId, done) {
 
 // ── конструктор страницы оплаты продукта ─────────────────
 const slugify = (t) => String(t || '').toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'product';
-function pageBuilder(box, p, courses, tariffs, all, back) {
+export function pageBuilder(box, p, courses, tariffs, all, back) {
   const pg = pageOf(p); let slug = p.slug || slugify(p.title);
   const tl = tariffs.map((t) => ({ ...t })); // рабочая копия: цены и названия правятся прямо здесь
-  const st = { tariff: 0, region: 'ru', mode: 'signup', preview: true, phone: false };
+  const st = { tariff: 0, region: 'ru', mode: 'signup', preview: true, edit: true, phone: false };
   const inp = (k, label, ph = '', hint = '') => `<label class="lbl">${label}</label><input class="input" data-k="${k}" value="${esc(pg[k])}" placeholder="${esc(ph)}">${hint ? `<div class="hint">${hint}</div>` : ''}`;
   const area = (k, label, ph, hint = '') => `<label class="lbl">${label}</label><textarea class="input" data-k="${k}" rows="5" placeholder="${esc(ph)}">${esc((pg[k] || []).join('\n'))}</textarea>${hint ? `<div class="hint">${hint}</div>` : ''}`;
   const chk = (k, label) => `<label class="row" style="gap:8px;margin:6px 0"><input type="checkbox" data-k="${k}" ${pg[k] ? 'checked' : ''}> ${label}</label>`;
   box.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px"><div><button class="btn ghost sm" id="pbback">← Продукты</button>
-      <b style="margin-left:10px;font-size:18px">Страница оплаты: ${esc(p.title)}</b></div>
+      <b style="margin-left:10px;font-size:18px">Страница оплаты: ${esc(p.title)}</b>
+      <div class="hint" style="margin:6px 0 0">Править можно прямо на превью: кликни по тексту, цене или картинке. Слева – то же самое полями.</div></div>
       <div class="row"><button class="btn ghost sm" id="pbphone">Телефон</button><button class="btn sm" id="pbsave">Сохранить</button></div></div>
     ${tariffs.length ? '' : '<div class="empty-state" style="margin-bottom:14px">У продукта нет активных тарифов – кнопка оплаты будет неактивна. Добавь тариф в карточке продукта.</div>'}
     ${p.active ? '' : '<div class="empty-state" style="margin-bottom:14px">Продукт в архиве – страница не откроется, пока не вернёшь его из архива.</div>'}
@@ -532,7 +533,7 @@ function pageBuilder(box, p, courses, tariffs, all, back) {
       ${inp('button_text', 'Текст кнопки', 'Перейти к оплате', 'Цена подставится сама: «Перейти к оплате · 2 990 ₽».')}
       ${chk('ask_name', 'Спрашивать имя')}${chk('ask_telegram', 'Спрашивать ник в Telegram')}${chk('ask_instagram', 'Спрашивать ник в Instagram')}${chk('vpn_note', 'Подсказка «выключи VPN на время оплаты»')}
       <h4>Цены</h4>
-      ${tl.length ? tl.map((t) => `<div class="pb-tar"><input class="input" data-tt="${t.id}" value="${esc(t.title)}" placeholder="Название тарифа">
+      ${tl.length ? tl.map((t) => `<div class="pb-tar"><div class="pb-tname"><input class="input" data-tt="${t.id}" value="${esc(t.title)}" placeholder="Название тарифа"><small>${t.region === 'ru' ? 'оплата из России' : t.region === 'world' ? 'оплата из-за рубежа' : 'для всех'} · ${t.billing === 'recurring' ? 'подписка' : t.months === 0 ? 'навсегда' : t.months + ' мес'}</small></div>
         <div class="pb-price"><input class="input" type="number" min="0" step="1" data-tp="${t.id}" value="${t.price ?? ''}"><span>${t.currency === 'USD' ? '$' : t.currency === 'EUR' ? '€' : '₽'}</span></div>
         <button type="button" class="btn ghost sm" data-tset="${t.id}" title="Срок, касса, ссылка на оплату">⚙</button></div>`).join('')
         : '<div class="hint">Тарифов нет. Добавь их в карточке продукта.</div>'}
@@ -561,13 +562,46 @@ function pageBuilder(box, p, courses, tariffs, all, back) {
   const prev = box.querySelector('#pbprev');
   const draw = () => {
     const data = { ...p, slug, page: read(), tariffs: tl.filter((t) => t.title), courses: courses.map((c) => c.title) };
-    prev.innerHTML = `<div style="max-width:${st.phone ? '390px' : 'none'};margin:auto">${joinHtml(data, st)}</div>`;
+    prev.innerHTML = `<div class="pb-frame ${st.phone ? 'phone' : ''}">${joinHtml(data, st)}</div>`;
     prev.querySelectorAll('[data-tariff]').forEach((b) => b.onclick = () => { st.tariff = +b.dataset.tariff; draw(); });
     prev.querySelectorAll('[data-region]').forEach((b) => b.onclick = () => { st.region = b.dataset.region; st.tariff = 0; draw(); });
     prev.querySelectorAll('[data-jm]').forEach((b) => b.onclick = () => { st.mode = b.dataset.jm; draw(); });
     prev.querySelector('form').onsubmit = (e) => { e.preventDefault(); toast('Это превью – на настоящей странице кнопка ведёт на оплату'); };
     prev.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+    bindInline();
   };
+  // ── правка прямо на превью: текст → в поле формы слева, цена → в тариф ──
+  const fieldOf = (k) => box.querySelector(`.pb-form [data-k="${k}"]`);
+  const listOf = (k) => (fieldOf(k)?.value || '').split('\n').map((x) => x.trim()).filter(Boolean);
+  const setList = (k, arr) => { const el = fieldOf(k); if (el) el.value = arr.join('\n'); };
+  const fromPreview = (el) => {
+    const k = el.dataset.e, v = el.textContent.replace(/\s+/g, ' ').trim();
+    if (k === 'price') {
+      const t = tl.find((x) => x.id === el.dataset.tid); if (!t) return;
+      t.price = Math.max(0, parseInt(v.replace(/\D/g, ''), 10) || 0);
+      const inp = box.querySelector(`[data-tp="${t.id}"]`); if (inp) inp.value = t.price; return;
+    }
+    const [key, i] = k.split(':');
+    if (i !== undefined) { const arr = listOf(key); arr[+i] = v; setList(key, arr.filter(Boolean)); return; }
+    const inp = fieldOf(key); if (inp) inp.value = v;
+  };
+  function bindInline() {
+    prev.querySelectorAll('[data-e]').forEach((el) => {
+      el.addEventListener('input', () => fromPreview(el));
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+      // перерисовываем, когда фокус ушёл из текста превью (иначе клик по соседнему тексту терял бы курсор)
+      el.addEventListener('blur', () => { fromPreview(el); setTimeout(() => { if (!document.activeElement?.classList?.contains('pe')) draw(); }, 0); });
+      el.addEventListener('click', (e) => e.stopPropagation());
+    });
+    prev.querySelectorAll('[data-del]').forEach((b) => b.onclick = (e) => { e.stopPropagation();
+      const [key, i] = b.dataset.del.split(':'); const arr = listOf(key); arr.splice(+i, 1); setList(key, arr); draw(); });
+    prev.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => {
+      const key = b.dataset.add; const arr = listOf(key); arr.push(key === 'features' ? 'Новый пункт' : 'Новая плашка'); setList(key, arr); draw();
+      const last = [...prev.querySelectorAll(`[data-e^="${key}:"]`)].pop();
+      if (last) { last.focus(); document.getSelection().selectAllChildren(last); }
+    });
+    prev.querySelector('[data-act="img"]')?.addEventListener('click', () => box.querySelector('#pbimg').click());
+  }
   let tm; box.querySelector('.pb-form').addEventListener('input', (e) => {
     const t = tl.find((x) => x.id === (e.target.dataset.tt || e.target.dataset.tp));
     if (t && e.target.dataset.tt) t.title = e.target.value.trim();

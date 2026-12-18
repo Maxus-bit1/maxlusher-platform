@@ -1,5 +1,5 @@
 // Кабинет ученика: «Управление подпиской» (#/billing) и «Партнёрка» (#/partner) – по образцу ФАЗЫ.
-import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn, httpsUrl } from './app.js?v=1797621213';
+import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn, httpsUrl } from './app.js?v=1797623479';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
 const day = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -67,7 +67,7 @@ export async function viewBilling({ $app, shell }) {
   $app.innerHTML = shell('#/profile', `<a class="pf-back" href="#/profile">‹ Назад</a><h1 class="page">Управление подпиской</h1>
     ${products.length ? products.map(card).join('') : '<div class="empty-collection">Покупок пока нет. <a href="#/pay" style="text-decoration:underline">Все продукты</a></div>'}
     <section class="bill-prod"><h3 style="margin:0 0 12px">История списаний</h3>${payments.length ? `<div class="tbl-wrap"><table class="table"><thead><tr><th>Дата</th>${many ? '<th>Продукт</th>' : ''}<th>Сумма</th><th>Статус</th><th>Способ оплаты</th></tr></thead><tbody>
-      ${payments.map((p) => { const [t, k] = PAY[p.status] || [p.status, 'muted']; return `<tr><td>${day(p.at)}</td>${many ? `<td>${esc(p.product || '')}</td>` : ''}<td>${rub(p.amount)}</td><td>${chip(t, k)}</td><td>${esc(p.method ? methodName(p) : kassa(p.provider))}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">Списаний пока не было.</p>'}</section>`);
+      ${payments.map((p) => { const [t, k] = PAY[p.status] || [p.status, 'muted']; return `<tr><td class="pc-d">${day(p.at)}</td>${many ? `<td class="pc-p">${esc(p.product || '')}</td>` : ''}<td class="pc-s">${rub(p.amount)}</td><td class="pc-st">${chip(t, k)}</td><td class="pc-m">${esc(p.method ? methodName(p) : kassa(p.provider))}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="muted">Списаний пока не было.</p>'}</section>`);
   $app.querySelectorAll('[data-addcard]').forEach((b) => b.addEventListener('click', () => addCardModal(b.dataset.addcard)));
   $app.querySelectorAll('[data-renew]').forEach((b) => b.addEventListener('click', async () => {
     const [pid, on] = b.dataset.renew.split('|');

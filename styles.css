@@ -440,9 +440,6 @@ textarea.input{min-height:90px;resize:vertical;line-height:1.45}
 .pb-form{display:grid;gap:4px;position:sticky;top:14px;max-height:calc(100dvh - 28px);overflow:auto;padding-right:6px}
 .pb-form h4{margin:16px 0 4px;font-size:13px;color:#889ed9;font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em}
 .pb-prev{border:1px solid #2b2b2e;border-radius:22px;overflow:hidden;background:#000;container-type:inline-size}
-@container (max-width:620px){.pb-prev .join main.j-grid{grid-template-columns:minmax(0,1fr)!important}.pb-prev .j-card{position:static}.pb-prev .j-two,.pb-prev .j-opts.two{grid-template-columns:minmax(0,1fr)}}
-.pb-prev .auth{padding:0 16px 30px}
-.pb-prev .join main.j-grid{grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:16px}
 @media (max-width:1200px){.pb{grid-template-columns:1fr}.pb-form{position:static;max-height:none}}
 .lbl{display:block;font-size:13px;color:#b6b6bb;margin:12px 0 6px}
 
