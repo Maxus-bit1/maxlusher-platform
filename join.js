@@ -1,7 +1,7 @@
 // Страница вступления #/join/<slug>: регистрация + оплата за один экран.
 // Тексты, пункты, картинка и поля берутся из products.page – их правит админ в конструкторе (admin.js → «Страница»).
-import { sb, S, esc, toast, callFn, plural, prodamusUrl, telegramFlow, pendingRef, httpsUrl } from './app.js?v=1797624374';
-import { CONFIG } from './config.js?v=1797624374';
+import { sb, S, esc, toast, callFn, plural, prodamusUrl, telegramFlow, pendingRef, httpsUrl, go, openAuth } from './app.js?v=1798124438';
+import { CONFIG } from './config.js?v=1798124438';
 
 export const PAGE_DEFAULTS = {
   eyebrow: 'Вступление', title: 'Создай аккаунт и получи доступ', subtitle: 'Через пару минут после оплаты откроются все уроки',
@@ -120,7 +120,7 @@ export async function viewJoin($app, slug, params) {
     f.querySelectorAll('[data-region]').forEach((b) => b.onclick = () => { keep(); st.region = b.dataset.region; st.tariff = 0; draw(); });
     f.querySelectorAll('[data-jm]').forEach((b) => b.onclick = () => { keep(); st.mode = b.dataset.jm; draw(); });
     f.querySelectorAll('.j-eye').forEach((b) => b.onclick = () => { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; });
-    f.querySelector('#jtg')?.addEventListener('click', () => telegramFlow());
+    f.querySelector('#jtg')?.addEventListener('click', () => window.TGA ? openAuth() : telegramFlow());
     f.querySelector('#jout')?.addEventListener('click', async () => { await sb.auth.signOut({ scope: 'local' }); });
     if (!f.onsubmit) f.onsubmit = async (e) => {
       e.preventDefault(); if (!er) return; er.textContent = '';
@@ -145,7 +145,7 @@ export async function viewJoin($app, slug, params) {
         const back = location.origin + location.pathname + '#/join/' + data.slug;
         const url = prodamusUrl(t, s.session, back);
         if (!url) throw new Error('Оплата пока не настроена. Напиши в поддержку.');
-        location.href = url;
+        go(url); if (window.TGA) { btn.disabled = false; er.textContent = 'Оплата открылась в браузере. Оплати там и вернись сюда – доступ откроется сам.'; }
       } catch (x) { er.textContent = x.message || 'Что-то пошло не так'; btn.disabled = false; }
     };
   }

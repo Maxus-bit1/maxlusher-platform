@@ -1,15 +1,16 @@
 // Админка: курсы, уроки (видео, материалы, таймкоды, тест), ученики и доступ.
-import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1797624374';
-import { CONFIG } from './config.js?v=1797624374';
-import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1797624374';
-import { partnerTab, openViewAs } from './admin-partner.js?v=1797624374';
+import { sb, S, esc, toast, reload, fmtT, plural, callFn, REPORT_KINDS } from './app.js?v=1798124438';
+import { CONFIG } from './config.js?v=1798124438';
+import { joinHtml, pageOf, PAGE_DEFAULTS } from './join.js?v=1798124438';
+import { partnerTab, openViewAs } from './admin-partner.js?v=1798124438';
+import { libraryTab } from './admin-library.js?v=1798124438';
 
 let tab = 'courses';
 // доступ «навсегда» приходит из базы как 'infinity'
 const live = (v) => /infinity/i.test(String(v)) || new Date(v).getTime() > Date.now();
 
 export async function viewAdmin({ $app, shell }) {
-  const tabs = [['courses', 'Курсы и уроки'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['texts', 'Тексты и жалобы'], ['feedback', 'Отзывы'], ['devices', 'Защита'], ['team', 'Команда'], ['settings', 'Подключения']];
+  const tabs = [['courses', 'Курсы и уроки'], ['library', 'Библиотека'], ['products', 'Продукты'], ['students', 'Ученики и доступ'], ['pay', 'Оплаты'], ['partner', 'Партнёрка'], ['texts', 'Тексты и жалобы'], ['feedback', 'Отзывы'], ['devices', 'Защита'], ['team', 'Команда'], ['settings', 'Подключения']];
   $app.innerHTML = shell('#/admin', `<div class="eyebrow">Управление</div><div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap"><h1 class="page">Админка</h1><button class="secondary" id="viewas" style="height:40px;margin-bottom:18px">👁 Глазами ученика</button></div>
     <div class="tabs">${tabs.map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div><div id="adm"></div>`);
   $app.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; viewAdmin({ $app, shell }); });
@@ -17,6 +18,7 @@ export async function viewAdmin({ $app, shell }) {
   const box = document.getElementById('adm');
   if (tab === 'partner') return partnerTab(box);
   if (tab === 'courses') return coursesTab(box, () => viewAdmin({ $app, shell }));
+  if (tab === 'library') return libraryTab(box);
   if (tab === 'settings') return settingsTab(box);
   if (tab === 'texts') return textsTab(box);
   if (tab === 'feedback') return feedbackTab(box);
@@ -82,7 +84,7 @@ const ext = (n = '') => (n.match(/\.([a-z0-9]{1,5})$/i)?.[1] || 'file').toUpperC
 const fmtSize = (b = 0) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' МБ' : Math.max(1, Math.round(b / 1024)) + ' КБ';
 // имя в хранилище – латиница (кириллицу Storage не принимает); исходное имя отдаём при скачивании
 const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya' };
-const safeName = (n) => n.toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(-80) || 'file';
+export const safeName = (n) => n.toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(-80) || 'file';
 const parseT = (s) => { const p = s.trim().split(':').map(Number); if (p.some(isNaN)) return null; return p.reduce((a, x) => a * 60 + x, 0); };
 async function lessonModal(l, courseId, rerender) {
   let content = { video_kind: 'none', video_ref: '', materials: [], body: '' }, quiz = [];
@@ -328,10 +330,11 @@ async function settingsTab(box) {
       <li>Скопируй токен бота. В чат и в файлы его не вставляй.</li>
       <li>Supabase → проект platforma-infobiz → Edge Functions → Secrets → добавь <b>TELEGRAM_BOT_TOKEN</b> со значением токена.</li>
       <li>Вернись сюда и нажми «Подключить бота».</li></ol>` : ''}
-    <button class="btn sm" id="tgsetup" ${st.token ? '' : 'disabled'}>${ok ? 'Переподключить бота' : 'Подключить бота'}</button></div>`;
+    ${st.token ? `<p class="muted" style="margin-top:10px">Мини-апп: ${st.miniapp ? '<b>кнопка «Открыть» в чате с ботом включена</b>' : 'кнопка «Открыть» в чате с ботом ещё не включена – нажми кнопку ниже'}</p>` : ''}
+    <button class="btn sm" id="tgsetup" ${st.token ? '' : 'disabled'}>${ok && st.miniapp === false ? 'Включить мини-апп' : ok ? 'Переподключить бота' : 'Подключить бота'}</button></div>`;
   box.querySelector('#tgsetup').onclick = async (e) => {
     e.target.disabled = true;
-    try { const r = await callFn('tg-auth', { action: 'setup' }); toast(r.ok ? 'Бот подключён' : (r.message || 'Не получилось')); }
+    try { const r = await callFn('tg-auth', { action: 'setup' }); toast(r.ok ? 'Бот и мини-апп подключены' : (r.message || 'Не получилось')); }
     catch (x) { toast(x.message); }
     settingsTab(box);
   };
@@ -510,7 +513,7 @@ function tariffModal(t, productId, done) {
 }
 
 // ── конструктор страницы оплаты продукта ─────────────────
-const slugify = (t) => String(t || '').toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'product';
+export const slugify = (t) => String(t || '').toLowerCase().split('').map((c) => TR[c] ?? c).join('').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'product';
 export function pageBuilder(box, p, courses, tariffs, all, back) {
   const pg = pageOf(p); let slug = p.slug || slugify(p.title);
   const tl = tariffs.map((t) => ({ ...t })); // рабочая копия: цены и названия правятся прямо здесь

@@ -1,5 +1,5 @@
 // Кабинет ученика: «Управление подпиской» (#/billing) и «Партнёрка» (#/partner) –.
-import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn, httpsUrl } from './app.js?v=1797624374';
+import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn, httpsUrl, go } from './app.js?v=1798124438';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
 const day = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -132,7 +132,7 @@ export async function viewPartner({ $app, shell }) {
   });
   $app.querySelectorAll('[data-file]').forEach((x) => x.onclick = async () => {
     const { data: s, error } = await sb.storage.from('reward-files').createSignedUrl(x.dataset.file, 600, { download: true });
-    if (error) return toast('Файл пока недоступен'); location.href = s.signedUrl;
+    if (error) return toast('Файл пока недоступен'); go(s.signedUrl);
   });
   $app.querySelectorAll('[data-link]').forEach((x) => x.onclick = async () => {
     const { data: u } = await sb.rpc('reward_link', { p_id: x.dataset.link });

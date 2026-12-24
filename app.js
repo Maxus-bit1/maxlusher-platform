@@ -1,5 +1,5 @@
 import { createClient } from './vendor/supabase-js-2.49.4.js'; // своя копия: без зависимости от чужого CDN
-import { CONFIG } from './config.js?v=1797624374';
+import { CONFIG } from './config.js?v=1798124438';
 
 export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 const $app = document.getElementById('app');
@@ -130,8 +130,8 @@ export async function callFn(name, body) {
   return j;
 }
 // вход или привязка через бота: открываем Telegram, ждём подтверждения
-export async function telegramFlow({ link = false, onLinked } = {}) {
-  const w = window.open('', '_blank');
+export async function telegramFlow({ link = false, onLinked, st = null } = {}) {
+  const w = st ? null : window.open('', '_blank');
   const bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = `<div class="modal" style="max-width:420px;text-align:center"><h2>${link ? 'Привязка Telegram' : 'Вход через Telegram'}</h2>
     <p class="muted" id="tgm">Готовлю ссылку…</p><div id="tga" style="margin:16px 0"></div><button class="btn ghost sm" id="tgx">Отмена</button></div>`;
@@ -139,12 +139,11 @@ export async function telegramFlow({ link = false, onLinked } = {}) {
   let stop = false; const close = () => { stop = true; bg.remove(); };
   bg.querySelector('#tgx').onclick = () => { try { w?.close(); } catch {} close(); };
   const msg = (t) => { const el = bg.querySelector('#tgm'); if (el) el.textContent = t; };
-  let st;
-  try { st = await callFn('tg-auth', { action: 'start', link }); if (st.error) throw new Error(st.message || 'Вход через Telegram пока недоступен'); }
+  if (!st) try { st = await callFn('tg-auth', { action: 'start', link }); if (st.error) throw new Error(st.message || 'Вход через Telegram пока недоступен'); }
   catch (e) { try { w?.close(); } catch {} msg(e.message); return; }
   if (w && !w.closed) w.location.href = st.url;
-  msg('Открой бота и нажми «' + (link ? 'Привязать' : 'Войти') + '». Окно обновится само.');
-  bg.querySelector('#tga').innerHTML = `<a class="btn" href="${esc(st.url)}" target="_blank" rel="noopener">Открыть @${esc(st.bot)}</a>`;
+  if (st.url) msg('Открой бота и нажми «' + (link ? 'Привязать' : 'Войти') + '». Окно обновится само.');
+  if (st.url) bg.querySelector('#tga').innerHTML = `<a class="btn" href="${esc(st.url)}" target="_blank" rel="noopener">Открыть @${esc(st.bot)}</a>`;
   const until = Date.now() + 10 * 60e3;
   while (!stop && Date.now() < until) {
     await new Promise((ok) => setTimeout(ok, 2000));
@@ -176,6 +175,85 @@ export async function telegramFlow({ link = false, onLinked } = {}) {
   }
   if (!stop) msg('Время вышло. Попробуй ещё раз.');
 }
+// ── мини-апп Telegram ───────────────────────────────────
+const TGA = window.TGA || null;
+// внешняя ссылка (оплата, файл): в мини-аппе открываем в браузере, на сайте – как обычно
+let paying = false; // ушли из мини-аппа платить в браузер – по возвращении перечитываем доступы
+export const go = (url) => { if (TGA) { if (/^#\/(join|pay)\//.test(location.hash)) paying = true; TGA.open(url); toast('Открываю в браузере'); } else location.href = url; };
+const tgUser = () => { try { return JSON.parse(new URLSearchParams(TGA.init).get('user')) || {}; } catch { return {}; } };
+const tgFlag = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v) sessionStorage.setItem(k, '1'); else sessionStorage.removeItem(k); } catch { return null; } };
+// вход по подписи Telegram: true – вошли (дальше сработает onAuthStateChange), 'new' – аккаунта ещё нет
+// Первый вход на устройстве – только по кнопке с именем: иначе чужой бот мог бы открыть приложение со своими
+// данными и незаметно посадить человека в свой аккаунт (и оплата ушла бы туда)
+const tgKnown = () => { try { return localStorage.getItem('tgOk') === String(tgUser().id); } catch { return false; } };
+async function tgEnter(create = false) {
+  tgFlag('tgOut', false);
+  let r; try { r = await callFn('tg-auth', { action: 'miniapp', init_data: TGA.init, create }); } catch (e) { r = { status: 'error', message: e.message }; }
+  if (r.status === 'new') return 'new';
+  if (r.status !== 'ok') { toast(r.message || 'Не получилось войти через Telegram'); return false; }
+  const { error } = await sb.auth.verifyOtp({ token_hash: r.token_hash, type: 'magiclink' });
+  if (error) { toast('Не получилось войти, попробуй ещё раз'); return false; }
+  try { localStorage.setItem('tgOk', String(tgUser().id)); } catch {}
+  return true;
+}
+function viewTgWelcome() {
+  const u = tgUser(), name = u.first_name || '', nick = u.username ? '@' + u.username : [u.first_name, u.last_name].filter(Boolean).join(' ');
+  $app.innerHTML = `<div class="auth"><header><a class="side-brand" href="#/"><i></i>${esc(CONFIG.name)}</a><span></span></header>
+    <main><div class="auth-card"><div class="eyebrow">Вход через Telegram</div><h1>Привет${name ? ', ' + esc(name) : ''}!</h1>
+      <p class="auth-intro">Бесплатная библиотека, уроки и твой прогресс – прямо в Telegram. Пароль не нужен.</p>
+      <button class="auth-go" id="tgnew" type="button">Войти как ${esc(nick || 'я')} →</button>
+      <div class="or">уже учишься у нас?</div>
+      <button class="auth-tg" id="tgold" type="button">Войти по почте и паролю</button>
+      <p class="auth-note">Если ты уже покупал доступ на сайте – входи по почте, чтобы не потерять его. Входя, ты соглашаешься с правилами платформы и политикой конфиденциальности.</p></div></main></div>`;
+  document.getElementById('tgnew').onclick = async (e) => { e.target.disabled = true; const r = await tgEnter(true); if (r !== true) e.target.disabled = false; };
+  document.getElementById('tgold').onclick = () => { tgFlag('tgLink', true); viewAuth('in'); };
+}
+const tgAuthBtn = async () => { if (!TGA) return telegramFlow(); if (!tgKnown()) return viewTgWelcome(); if (await tgEnter() === 'new') viewTgWelcome(); };
+// привязка Telegram к аккаунту по почте: код приходит от бота в этот же Telegram
+async function tgLink(onLinked) {
+  let r; try { r = await callFn('tg-auth', { action: 'miniapp_link', init_data: TGA.init }); } catch (e) { r = { status: 'error', message: e.message }; }
+  if (r.status !== 'code') return toast(r.message || 'Не получилось привязать Telegram');
+  telegramFlow({ link: true, onLinked, st: r });
+}
+// после входа: сверяем, чей это Telegram, и предлагаем привязку
+async function tgAfterLogin() {
+  const mine = S.profile?.telegram_id, id = tgUser().id;
+  const link = tgFlag('tgLink'); tgFlag('tgLink', false);
+  if (!mine) { if (link) tgLink(() => reload()); return; }
+  if (id && Number(mine) !== Number(id) && !tgFlag('tgKeep')) {
+    const u = tgUser();
+    if (confirm(`Сейчас открыт аккаунт ${who()}, а Telegram – ${u.username ? '@' + u.username : u.first_name || 'другой'}. Перейти в аккаунт этого Telegram?`)) {
+      await sb.auth.signOut({ scope: 'local' }); tgFlag('tgOut', false);
+      if (await tgEnter() === 'new') viewTgWelcome();
+    } else tgFlag('tgKeep', true);
+  }
+}
+if (TGA) {
+  // цвет шапки Telegram = фон приложения
+  window.tgPaint = () => setTimeout(() => {
+    const m = getComputedStyle(document.body).backgroundColor.match(/\d+/g); if (!m) return;
+    const c = '#' + m.slice(0, 3).map((x) => (+x).toString(16).padStart(2, '0')).join('');
+    TGA.post('web_app_set_header_color', { color: c }); TGA.post('web_app_set_background_color', { color: c }); TGA.post('web_app_set_bottom_bar_color', { color: c });
+  }, 60);
+  if (window.TG_FRAME) TGA.post('iframe_ready', { reload_supported: true });
+  TGA.on('reload_iframe', () => { TGA.post('iframe_will_reload'); location.reload(); });
+  // вернулись после оплаты: доступ приходит с вебхуком, поэтому проверяем несколько раз
+  const paidBack = () => { if (!paying || document.hidden || !S.session) return; paying = false; [500, 6000, 20000].forEach((t) => setTimeout(() => { if (/^#\/(join|pay)\//.test(location.hash) && !document.querySelector('.modal-bg')) reload(); }, t)); };
+  document.addEventListener('visibilitychange', paidBack); window.addEventListener('focus', paidBack);
+  TGA.post('web_app_ready'); TGA.post('web_app_expand'); TGA.post('web_app_setup_swipe_behavior', { allow_vertical_swipe: false });
+  window.addEventListener('load', window.tgPaint); window.tgPaint();
+  // кнопка «Назад» в шапке Telegram
+  let depth = 0;
+  const back = () => TGA.post('web_app_setup_back_button', { is_visible: !/^(#\/?)?$/.test(location.hash) });
+  window.addEventListener('hashchange', () => { depth++; back(); }); back();
+  TGA.on('back_button_pressed', () => { const m = document.querySelector('.modal-bg'); if (m) return m.remove(); if (depth > 0) { depth -= 2; history.back(); } else location.hash = '#/'; });
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[href]'); if (!a || e.defaultPrevented) return;
+    const u = a.href; if (/^https?:/i.test(u) && new URL(u).origin === location.origin) { if (a.target === '_blank') { e.preventDefault(); location.hash = new URL(u).hash || '#/'; } return; }
+    if (!/^https:/i.test(u)) return;
+    e.preventDefault(); TGA.open(u);
+  });
+}
 const lessonsOf = (cid) => S.lessons.filter((l) => l.course_id === cid).sort((a, b) => a.sort - b.sort);
 const isDone = (lid) => !!S.progress.get(lid)?.completed;
 const canOpen = (l) => isAdmin() || l.is_free || hasCourse(l.course_id);
@@ -187,7 +265,7 @@ export const httpsUrl = (u) => /^https:\/\/[^\s"'<>]+$/i.test(String(u || '')) ?
 // круглое фото: загруженное (только https) или инициалы
 const photo = () => { const u = httpsUrl(S.profile?.avatar_url); return `<span class="side-photo">${u ? `<img src="${esc(u)}" alt="">` : esc(initials())}</span>`; };
 function shell(active, inner) {
-  const nav = [['#/', 'home', 'Главная страница', 'Главная'], ['#/chats', 'send', 'Мои чаты и каналы', 'Мои чаты'], ['#/saved', 'mark', 'Сохранённые'], ['#/partner', 'gift', 'Реферальная программа']];
+  const nav = [['#/', 'home', 'Главная страница', 'Главная'], ['#/library', 'book', 'Библиотека'], ['#/chats', 'send', 'Мои чаты и каналы', 'Мои чаты'], ['#/saved', 'mark', 'Сохранённые'], ['#/partner', 'gift', 'Реферальная программа']];
   if (isAdmin()) nav.push(['#/admin', 'gear', 'Админка']);
   const all = S.courses.flatMap((c) => lessonsOf(c.id)); const done = all.filter((l) => isDone(l.id)).length;
   const pct = all.length ? Math.round(done / all.length * 100) : 0;
@@ -208,14 +286,14 @@ function shell(active, inner) {
 document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-act="stopview"]')) return stopViewAs();
   if (e.target.closest('[data-act="reload"]')) return location.reload();
-  if (e.target.closest('[data-act="logout"]')) { await sb.auth.signOut(); location.hash = '#/'; }
+  if (e.target.closest('[data-act="logout"]')) { if (TGA) tgFlag('tgOut', true); await sb.auth.signOut(); location.hash = '#/'; }
   { const ms = e.target.closest('[data-mode-set]'); if (ms) return window.setMode && window.setMode(ms.dataset.modeSet); }
   if (e.target.closest('[data-act="announce"]')) { if (CONFIG.supportTelegram) window.open(CONFIG.supportTelegram, '_blank', 'noopener'); else toast('Анонсов пока нет. Здесь будут ссылки на ближайшие эфиры в Telegram.'); }
 });
 
 // обложка-градиент с названием
 const TINTS = ['', 'tint-silver', 'tint-amber', 'tint-sand'];
-const cover = (title, k = 0, tint = 0) => `<div class="cover v${k % 4} ${TINTS[tint % 4]}"><div class="cover-inner"><span>${esc(title)}</span></div></div>`;
+export const cover = (title, k = 0, tint = 0) => `<div class="cover v${k % 4} ${TINTS[tint % 4]}"><div class="cover-inner"><span>${esc(title)}</span></div></div>`;
 const courseIdx = (cid) => Math.max(0, S.courses.findIndex((c) => c.id === cid));
 const lessonCover = (l) => cover(l.title, (l.sort || 0), courseIdx(l.course_id));
 const collage = (c) => { const ls = lessonsOf(c.id).slice(0, 4); const ci = courseIdx(c.id);
@@ -223,6 +301,7 @@ const collage = (c) => { const ls = lessonsOf(c.id).slice(0, 4); const ci = cour
 const mins = (m) => m ? (m >= 60 ? `${Math.floor(m / 60)} ч ${m % 60} мин` : `${m} мин`) : '';
 
 // ── вход ────────────────────────────────────────────────
+export const openAuth = () => TGA ? tgAuthBtn() : viewAuth('up');
 function viewAuth(mode = 'in', msg = '') {
   const titles = { in: ['Вход', 'С возвращением', 'Войди, чтобы продолжить обучение с того места, где остановился.'],
     up: ['Регистрация', 'Создай аккаунт', 'Уроки и прогресс – в одном месте.'],
@@ -231,14 +310,15 @@ function viewAuth(mode = 'in', msg = '') {
   const mail = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
   const key = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   const usr = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+  const eye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-off" d="M4 4l16 16"/></svg>';
   $app.innerHTML = `<div class="auth">
-    <header><a class="side-brand" href="#/"><i></i>${esc(CONFIG.name)}</a>${mode === 'in' || mode === 'up' ? `<button type="button" id="tgtop">${I.tg}Войти через Telegram</button>` : '<span></span>'}</header>
+    <header><a class="side-brand" href="#/"><i></i>${esc(CONFIG.name)}</a>${CONFIG.supportTelegram ? `<a class="auth-help" href="${esc(CONFIG.supportTelegram)}" target="_blank" rel="noopener">${I.tg}Служба заботы</a>` : mode === 'in' || mode === 'up' ? `<button type="button" id="tgtop">${I.tg}Войти через Telegram</button>` : '<span></span>'}</header>
     <main><form class="auth-card" id="af" novalidate>
       <div class="eyebrow">${titles[0]}</div>
       <h1>${titles[1]}</h1><p class="auth-intro">${titles[2]}</p>
       ${mode === 'up' ? `<div class="auth-field"><label>Имя</label><div>${usr}<input name="name" autocomplete="given-name" placeholder="Как к тебе обращаться"></div></div>` : ''}
       ${mode !== 'newpass' ? `<div class="auth-field"><label>Электронная почта</label><div>${mail}<input type="email" name="email" autocomplete="email" placeholder="you@mail.ru"></div></div>` : ''}
-      ${mode !== 'reset' ? `<div class="auth-field"><label>Пароль</label><div>${key}<input type="password" name="password" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" placeholder="От 6 символов"></div></div>` : ''}
+      ${mode !== 'reset' ? `<div class="auth-field"><label>Пароль</label><div>${key}<input type="password" name="password" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" placeholder="${mode === 'in' ? 'Твой пароль' : 'От 6 символов'}"><button type="button" class="auth-eye" aria-label="Показать пароль" aria-pressed="false">${eye}</button></div></div>` : ''}
       ${mode === 'in' ? '<div class="forgot"><button type="button" data-m="reset">Забыли пароль?</button></div>' : ''}
       <div class="auth-error" id="aerr">${esc(msg)}</div>
       <button class="auth-go" type="submit">${mode === 'in' ? 'Войти' : mode === 'up' ? 'Создать аккаунт' : mode === 'reset' ? 'Прислать ссылку' : 'Сохранить пароль'} →</button>
@@ -247,8 +327,9 @@ function viewAuth(mode = 'in', msg = '') {
       <p class="auth-note">Входя, ты соглашаешься с правилами платформы и политикой конфиденциальности.</p>
     </form></main></div>`;
   $app.querySelectorAll('[data-m]').forEach((b) => b.onclick = () => viewAuth(b.dataset.m));
-  ['tgin', 'tgtop'].forEach((id) => document.getElementById(id)?.addEventListener('click', () => telegramFlow()));
+  ['tgin', 'tgtop'].forEach((id) => document.getElementById(id)?.addEventListener('click', tgAuthBtn));
   const f = document.getElementById('af'), er = document.getElementById('aerr');
+  f.querySelector('.auth-eye')?.addEventListener('click', (e) => { const b = e.currentTarget, show = f.password.type === 'password'; f.password.type = show ? 'text' : 'password'; b.classList.toggle('on', show); b.setAttribute('aria-pressed', show); b.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль'); });
   f.onsubmit = async (e) => {
     e.preventDefault(); er.textContent = '';
     const d = Object.fromEntries(new FormData(f)); const btn = f.querySelector('[type=submit]'); btn.disabled = true;
@@ -463,7 +544,7 @@ async function viewLesson(id, params) {
     const f = mats[+a.dataset.dl];
     const { data, error } = await sb.storage.from('lesson-files').createSignedUrl(f.path, 60, { download: f.name || true });
     if (error || !data?.signedUrl) return toast('Файл недоступен. Обнови страницу или напиши в поддержку.');
-    window.location.href = data.signedUrl;
+    go(data.signedUrl);
   });
   document.getElementById('done')?.addEventListener('click', () => markDone(id));
   document.getElementById('qstart')?.addEventListener('click', () => runQuiz(l, quiz));
@@ -738,7 +819,7 @@ function viewProfileEdit() {
     <div class="field"><label>Вход через Telegram</label>${p.telegram_id ? `<span class="status-ok">Привязан${p.telegram_username ? ' · @' + esc(p.telegram_username) : ''}</span>` : '<div><button class="secondary" id="tglink" type="button">Привязать Telegram</button></div>'}</div>
     <button class="primary" id="pf-save" type="button">Сохранить</button></div>`);
   bindAvatar();
-  document.getElementById('tglink')?.addEventListener('click', () => { if (roView('привязка')) return; telegramFlow({ link: true, onLinked: reload }); });
+  document.getElementById('tglink')?.addEventListener('click', () => { if (roView('привязка')) return; if (TGA) return tgLink(reload); telegramFlow({ link: true, onLinked: reload }); });
   document.getElementById('pf-save').addEventListener('click', async (e) => {
     if (roView()) return;
     const v = (id) => document.getElementById(id).value.trim();
@@ -965,8 +1046,10 @@ async function route() {
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const params = new URLSearchParams(qs || ''); const parts = path.split('/').filter(Boolean);
   // страница вступления открыта всем, в том числе без входа
-  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1797624374'); return m.viewJoin($app, parts[1], params); }
+  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1798124438'); return m.viewJoin($app, parts[1], params); }
   document.title = CONFIG.name;
+  // материал библиотеки открывается и без входа: открытый – целиком, закрытый – анонс с кнопкой входа
+  if (!S.session && parts[0] === 'library' && parts[1]) { window.scrollTo(0, 0); const m = await import('./library.js?v=1798124438'); return m.viewLibraryItem({ $app, slug: parts[1], guest: true }); }
   if (!S.session) return viewAuth();
   if (!S.loaded) return;
   window.scrollTo(0, 0);
@@ -975,13 +1058,14 @@ async function route() {
     if (parts[0] === 'courses') return viewCourses();
     if (parts[0] === 'course') return viewCourse(parts[1]);
     if (parts[0] === 'lesson') return await viewLesson(parts[1], params);
+    if (parts[0] === 'library') { const m = await import('./library.js?v=1798124438'); return parts[1] ? await m.viewLibraryItem({ $app, shell, slug: parts[1] }) : await m.viewLibrary({ $app, shell, params }); }
     if (parts[0] === 'saved') return viewSaved();
     if (parts[0] === 'chats') return viewChats();
     if (parts[0] === 'profile') return await viewProfile(parts[1]);
-    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1797624374'); return m.viewBilling({ $app, shell }); }
-    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1797624374'); return m.viewPartner({ $app, shell }); }
+    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1798124438'); return m.viewBilling({ $app, shell }); }
+    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1798124438'); return m.viewPartner({ $app, shell }); }
     if (parts[0] === 'pay') return await viewPay(params, parts[1]);
-    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1797624374'); return m.viewAdmin({ $app, shell, parts, params }); }
+    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1798124438'); return m.viewAdmin({ $app, shell, parts, params }); }
     notFound();
   } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>`); }
 }
@@ -992,9 +1076,14 @@ async function boot() {
   const { data } = await sb.auth.getSession();
   S.session = data.session;
   if (recovering) return viewAuth('newpass');
-  if (!S.session) return route();
+  if (!S.session) {
+    // мини-апп: входим сами по подписи Telegram (кроме случая, когда человек нажал «Выйти»)
+    if (TGA && !tgFlag('tgOut')) { const r = tgKnown() ? await tgEnter() : 'new'; if (r === true) return; if (r === 'new' && !/^#\/(join|library)\/./.test(location.hash)) return viewTgWelcome(); }
+    return route();
+  }
   try { await loadAll(); } catch (e) { console.error(e); $app.innerHTML = '<div class="boot">Нет связи с сервером. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>'; return; }
   route();
+  if (TGA) tgAfterLogin();
 }
 sb.auth.onAuthStateChange((ev, session) => {
   if (ev === 'PASSWORD_RECOVERY') { recovering = true; S.session = session; viewAuth('newpass'); return; }
