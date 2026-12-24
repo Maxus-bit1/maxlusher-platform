@@ -1,5 +1,5 @@
 // Кабинет ученика: «Управление подпиской» (#/billing) и «Партнёрка» (#/partner) –.
-import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn, httpsUrl, go } from './app.js?v=1798124438';
+import { sb, S, esc, toast, plural, timerHtml, untilLabel, refLink, callFn, httpsUrl, go } from './app.js?v=1798125716';
 
 const rub = (n) => (Number(n) || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₽';
 const day = (d) => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });

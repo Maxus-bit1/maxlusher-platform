@@ -541,3 +541,7 @@ button:active,.primary:active,.secondary:active,.library-bar>a:active,.side nav 
   .auth:not(.join) h1{font-size:32px}
   .auth:not(.join)>header :is(button,.auth-help){height:40px;padding:0 14px;font-size:13px}
 }
+
+/* заглушка «пока нет курсов / чатов» */
+.no-prod-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media(max-width:599px){.no-prod-go{width:100%}.no-prod-go a{flex:1 1 100%;justify-content:center}}

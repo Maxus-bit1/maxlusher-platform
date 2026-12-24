@@ -1,7 +1,7 @@
 // Админка → «Библиотека»: гайды, материалы и страницы (library_items, 021_library.sql).
-import { sb, esc, toast, callFn } from './app.js?v=1798124438';
-import { slugify, safeName } from './admin.js?v=1798124438';
-import { KINDS, cardHtml, itemHtml, bindItem } from './library.js?v=1798124438';
+import { sb, esc, toast, callFn } from './app.js?v=1798125716';
+import { slugify, safeName } from './admin.js?v=1798125716';
+import { KINDS, cardHtml, itemHtml, bindItem } from './library.js?v=1798125716';
 
 const site = () => location.origin + location.pathname;
 let bot; // ник бота для ссылок вида t.me/<бот>?start=lib_<адрес>

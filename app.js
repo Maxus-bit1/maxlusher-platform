@@ -1,5 +1,5 @@
 import { createClient } from './vendor/supabase-js-2.49.4.js'; // своя копия: без зависимости от чужого CDN
-import { CONFIG } from './config.js?v=1798124438';
+import { CONFIG } from './config.js?v=1798125716';
 
 export const sb = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
 const $app = document.getElementById('app');
@@ -70,6 +70,7 @@ async function loadAll() {
   S.profile = p.data;
   // доступ – по продуктам: курс открыт, если он входит в продукт с активным доступом
   S.grants = (g.data || []).filter((x) => liveUntil(x.active_until));
+  S.expired = !S.grants.length && (g.data || []).length > 0;
   S.products = prod.data || []; S.productCourses = pc.data || [];
   const mine = new Set(S.grants.map((x) => x.product_id));
   S.courseAccess = new Set(S.productCourses.filter((x) => mine.has(x.product_id)).map((x) => x.course_id));
@@ -93,6 +94,7 @@ async function loadAll() {
 export async function applyViewAs(v) {
   const F = S.full; S.viewAs = v;
   S.grants = (v.grants || []).filter((x) => liveUntil(x.active_until));
+  S.expired = !S.grants.length && (v.grants || []).length > 0;
   const mine = new Set(S.grants.map((x) => x.product_id));
   S.courseAccess = new Set(S.productCourses.filter((x) => mine.has(x.product_id)).map((x) => x.course_id));
   S.access = S.grants.length > 0;
@@ -256,6 +258,8 @@ if (TGA) {
 }
 const lessonsOf = (cid) => S.lessons.filter((l) => l.course_id === cid).sort((a, b) => a.sort - b.sort);
 const isDone = (lid) => !!S.progress.get(lid)?.completed;
+// ничего не куплено (или доступ закончился): на «Главной» и в «Моих чатах» – заглушки вместо курсов
+const noProducts = () => !isAdmin() && !S.access;
 const canOpen = (l) => isAdmin() || l.is_free || hasCourse(l.course_id);
 const courseProgress = (cid) => { const ls = lessonsOf(cid); const d = ls.filter((l) => isDone(l.id)).length; return { done: d, total: ls.length, pct: ls.length ? Math.round(d / ls.length * 100) : 0 }; };
 
@@ -277,7 +281,7 @@ function shell(active, inner) {
       <button class="announce" data-act="announce">${I.tg}<span>Эфиры / Анонсы</span></button>
       ${MODE_BTN}
       <div class="side-bottom">
-        <div class="side-meter"><div><span>Усвоено материала</span><b>${pct}%</b></div><span class="track"><i style="width:${pct}%"></i></span></div>
+        ${noProducts() ? '' : `<div class="side-meter"><div><span>Усвоено материала</span><b>${pct}%</b></div><span class="track"><i style="width:${pct}%"></i></span></div>`}
         <a class="side-user" href="#/profile">${photo()}<span><b>${esc(S.profile?.name || '')}</b><small>${esc(st)}</small></span></a>
       </div>
     </aside>
@@ -371,7 +375,18 @@ function libraryBar(tab) {
     <div class="finder">${I.search}<input id="q" placeholder="Спроси что угодно – найду урок и нужный момент" autocomplete="off"><label>✦ <span>Умный поиск</span></label><div class="matches" id="res" hidden></div></div>
   </div>`;
 }
+// заглушка для тех, у кого нет продуктов
+function emptyPage(active, icon, title, text) {
+  const go = S.expired ? '<a class="primary" href="#/pay">Продлить доступ</a><a class="secondary" href="#/library">Открыть библиотеку</a>' : '<a class="primary" href="#/library">Открыть библиотеку</a>';
+  $app.innerHTML = shell(active, `<h1 class="page">${active === '#/' ? 'Главная' : 'Мои чаты и каналы'}</h1>
+    <section class="pf-card chats-soon no-prod"><i class="chats-ico">${icon}</i><h3 class="pf-h">${title}</h3><p class="muted">${text}</p><div class="no-prod-go">${go}</div></section>`);
+}
+function viewHomeEmpty() {
+  if (S.expired) return emptyPage('#/', I.play, 'Доступ к курсам закончился', 'Продли доступ – курсы и твой прогресс снова появятся здесь.');
+  emptyPage('#/', I.play, 'У тебя пока нет курсов', 'Здесь появятся курсы, когда ты их приобретёшь. Бесплатные материалы ищи в библиотеке.');
+}
 function viewHome() {
+  if (noProducts()) return viewHomeEmpty();
   const name = S.profile?.name || 'друг';
   const next = nextLesson(); const nc = next && S.courses.find((c) => c.id === next.course_id); const cp = nc && courseProgress(nc.id);
   const started = S.progress.size > 0;
@@ -405,6 +420,7 @@ function playlists() {
   }).join('')}</div>`;
 }
 function viewCourses() {
+  if (noProducts()) return viewHomeEmpty();
   const all = S.courses.flatMap((c) => lessonsOf(c.id));
   $app.innerHTML = shell('#/', `${libraryBar('lessons')}
     ${all.length ? `<div class="collection">${all.map(newCard).join('')}</div>` : '<div class="empty-collection">Уроков пока нет.</div>'}`);
@@ -692,6 +708,9 @@ function rightAnswer(q, a) {
 // ── сохранённые и профиль ──────────────────────────────
 // «Мои чаты и каналы» – пока заглушка. Дальше: чаты по продуктам, к которым есть доступ, с учётом потока
 function viewChats() {
+  if (noProducts()) return S.expired
+    ? emptyPage('#/chats', I.send, 'Чаты сейчас закрыты', 'Доступ к продукту закончился. Продли его – и чаты снова появятся здесь.')
+    : emptyPage('#/chats', I.send, 'Чатов пока нет', 'Закрытые чаты и каналы открываются вместе с платными продуктами, а у тебя их пока нет.');
   const items = isAdmin() ? S.products || [] : S.grants.map((g) => (S.products || []).find((p) => p.id === g.product_id)).filter(Boolean);
   $app.innerHTML = shell('#/chats', `<div class="eyebrow">Сообщество</div><h1 class="page">Мои чаты и каналы</h1>
     <section class="pf-card chats-soon"><i class="chats-ico">${I.send}</i>
@@ -1046,10 +1065,10 @@ async function route() {
   const [path, qs] = (location.hash.slice(1) || '/').split('?');
   const params = new URLSearchParams(qs || ''); const parts = path.split('/').filter(Boolean);
   // страница вступления открыта всем, в том числе без входа
-  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1798124438'); return m.viewJoin($app, parts[1], params); }
+  if (parts[0] === 'join' && parts[1]) { window.scrollTo(0, 0); const m = await import('./join.js?v=1798125716'); return m.viewJoin($app, parts[1], params); }
   document.title = CONFIG.name;
   // материал библиотеки открывается и без входа: открытый – целиком, закрытый – анонс с кнопкой входа
-  if (!S.session && parts[0] === 'library' && parts[1]) { window.scrollTo(0, 0); const m = await import('./library.js?v=1798124438'); return m.viewLibraryItem({ $app, slug: parts[1], guest: true }); }
+  if (!S.session && parts[0] === 'library' && parts[1]) { window.scrollTo(0, 0); const m = await import('./library.js?v=1798125716'); return m.viewLibraryItem({ $app, slug: parts[1], guest: true }); }
   if (!S.session) return viewAuth();
   if (!S.loaded) return;
   window.scrollTo(0, 0);
@@ -1058,14 +1077,14 @@ async function route() {
     if (parts[0] === 'courses') return viewCourses();
     if (parts[0] === 'course') return viewCourse(parts[1]);
     if (parts[0] === 'lesson') return await viewLesson(parts[1], params);
-    if (parts[0] === 'library') { const m = await import('./library.js?v=1798124438'); return parts[1] ? await m.viewLibraryItem({ $app, shell, slug: parts[1] }) : await m.viewLibrary({ $app, shell, params }); }
+    if (parts[0] === 'library') { const m = await import('./library.js?v=1798125716'); return parts[1] ? await m.viewLibraryItem({ $app, shell, slug: parts[1] }) : await m.viewLibrary({ $app, shell, params }); }
     if (parts[0] === 'saved') return viewSaved();
     if (parts[0] === 'chats') return viewChats();
     if (parts[0] === 'profile') return await viewProfile(parts[1]);
-    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1798124438'); return m.viewBilling({ $app, shell }); }
-    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1798124438'); return m.viewPartner({ $app, shell }); }
+    if (parts[0] === 'billing') { const m = await import('./cabinet.js?v=1798125716'); return m.viewBilling({ $app, shell }); }
+    if (parts[0] === 'partner') { const m = await import('./cabinet.js?v=1798125716'); return m.viewPartner({ $app, shell }); }
     if (parts[0] === 'pay') return await viewPay(params, parts[1]);
-    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1798124438'); return m.viewAdmin({ $app, shell, parts, params }); }
+    if (parts[0] === 'admin' && isAdmin()) { const m = await import('./admin.js?v=1798125716'); return m.viewAdmin({ $app, shell, parts, params }); }
     notFound();
   } catch (e) { console.error(e); $app.innerHTML = shell('', `<div class="empty-collection">Ошибка загрузки. <button class="btn sm" data-act="reload" type="button">Повторить</button></div>`); }
 }

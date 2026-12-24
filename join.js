@@ -1,7 +1,7 @@
 // Страница вступления #/join/<slug>: регистрация + оплата за один экран.
 // Тексты, пункты, картинка и поля берутся из products.page – их правит админ в конструкторе (admin.js → «Страница»).
-import { sb, S, esc, toast, callFn, plural, prodamusUrl, telegramFlow, pendingRef, httpsUrl, go, openAuth } from './app.js?v=1798124438';
-import { CONFIG } from './config.js?v=1798124438';
+import { sb, S, esc, toast, callFn, plural, prodamusUrl, telegramFlow, pendingRef, httpsUrl, go, openAuth } from './app.js?v=1798125716';
+import { CONFIG } from './config.js?v=1798125716';
 
 export const PAGE_DEFAULTS = {
   eyebrow: 'Вступление', title: 'Создай аккаунт и получи доступ', subtitle: 'Через пару минут после оплаты откроются все уроки',

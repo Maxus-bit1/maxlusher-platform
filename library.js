@@ -1,6 +1,6 @@
 // Библиотека (#/library): бесплатные гайды, материалы и страницы. Таблица library_items (021_library.sql).
-import { sb, S, esc, toast, httpsUrl, cover, go, openAuth } from './app.js?v=1798124438';
-import { CONFIG } from './config.js?v=1798124438';
+import { sb, S, esc, toast, httpsUrl, cover, go, openAuth } from './app.js?v=1798125716';
+import { CONFIG } from './config.js?v=1798125716';
 
 export const KINDS = { guide: ['Гайд', 'Гайды'], material: ['Материал', 'Материалы'], page: ['Страница', 'Страницы'] };
 const LIST = 'id,slug,kind,title,summary,cover_url,file_name,is_open,published,sort,created_at';
